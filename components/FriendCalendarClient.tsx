@@ -161,7 +161,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
           isAnonymous,
           body: body.trim(),
           sticker,
-          wrapType: "classic",
+          wrapType: selectedWrap,
           visitorToken,
           replyEventCode: isAnonymous ? undefined : replyEventCode.trim() || undefined,
         }),
@@ -607,8 +607,15 @@ export function FriendCalendarClient({ code }: { code: string }) {
                   </div>
                   {selectedWrap !== "classic" && (
                     <p className="mt-2 rounded-xl bg-[#FFF3D9] px-3 py-2 text-xs text-[#A96B16]">
-                      Premium Stars wraps unlock in Phase 2 via Stripe. Your draft is safe—you can
-                      send right now with <strong>Classic (Free)</strong>!
+                      Special wraps redeem Stars from your balance. Need Stars?{" "}
+                      <Link href="/shop" className="font-bold underline">
+                        Visit the Stars Shop
+                      </Link>{" "}
+                      or{" "}
+                      <Link href="/recover-purchase" className="font-bold underline">
+                        Restore by Email
+                      </Link>
+                      —your draft is saved!
                     </p>
                   )}
                 </div>
@@ -642,7 +649,11 @@ export function FriendCalendarClient({ code }: { code: string }) {
 
                 <button type="submit" disabled={submitting} className="btn-primary w-full">
                   <Mail className="h-4 w-4" />
-                  {submitting ? "Sealing envelope..." : "Seal & Send Note (Classic Free)"}
+                  {submitting
+                    ? "Sealing envelope..."
+                    : selectedWrap === "classic"
+                    ? "Seal & Send Note (Classic Free)"
+                    : `Seal & Send Note (${WRAPS.find((w) => w.id === selectedWrap)?.label})`}
                 </button>
               </form>
             )}

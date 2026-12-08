@@ -40,6 +40,12 @@ export function Footer() {
             <Link href="/how-it-works" className="hover:text-[#F2D58B] hover:underline">
               How It Works
             </Link>
+            <Link href="/shop" className="hover:text-[#F2D58B] hover:underline">
+              Shop
+            </Link>
+            <Link href="/recover-purchase" className="hover:text-[#F2D58B] hover:underline">
+              Recover Purchase
+            </Link>
             <Link href="/pricing" className="hover:text-[#F2D58B] hover:underline">
               Pricing
             </Link>

@@ -266,8 +266,8 @@ export default function HomePage() {
                 <li>• Or Frosted (8) &amp; Aurora (12)</li>
                 <li>• Stars never expire</li>
               </ul>
-              <Link href="/pricing" className="btn-secondary w-full text-center no-underline">
-                Phase 2 · Stripe Checkout
+              <Link href="/shop" className="btn-secondary w-full text-center no-underline">
+                Get 20 Stars — $4.99
               </Link>
             </div>
 
@@ -283,8 +283,8 @@ export default function HomePage() {
                 <li>• 1 Premium Theme (20) + wraps</li>
                 <li>• Email recovery across devices</li>
               </ul>
-              <Link href="/pricing" className="btn-primary w-full text-center text-sm no-underline">
-                Phase 2 · Stripe Checkout
+              <Link href="/shop" className="btn-primary w-full text-center text-sm no-underline">
+                Get 45 Stars — $9.99
               </Link>
             </div>
 
@@ -300,8 +300,8 @@ export default function HomePage() {
                 <li>• Plus deluxe gifts &amp; extra wraps</li>
                 <li>• Or direct Golden Calendar ($7.99)</li>
               </ul>
-              <Link href="/pricing" className="btn-secondary w-full text-center no-underline">
-                Phase 2 · Stripe Checkout
+              <Link href="/shop" className="btn-secondary w-full text-center no-underline">
+                Get 20 Stars — $4.99
               </Link>
             </div>
           </div>

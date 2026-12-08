@@ -6,8 +6,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     { path: "/", priority: 1.0 },
     { path: "/christmas", priority: 0.9 },
-    { path: "/birthday", priority: 0.8 },
+    { path: "/birthday", priority: 0.9 },
+    { path: "/shop", priority: 0.8 },
     { path: "/pricing", priority: 0.8 },
+    { path: "/community", priority: 0.7 },
     { path: "/how-it-works", priority: 0.8 },
     { path: "/help", priority: 0.7 },
     { path: "/privacy-policy", priority: 0.4 },

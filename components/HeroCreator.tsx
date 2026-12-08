@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Copy, Crown, ExternalLink, KeyRound, Lock, Sparkles } from "lucide-react";
+import { Check, ChevronDown, Copy, Crown, ExternalLink, Lock, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { ALL_THEMES, type ThemeId } from "@/lib/constants";
@@ -580,56 +580,48 @@ export function HeroCreator({
                 <p className="mt-2 text-[11px] leading-snug text-[#4B5563]">{visual.tagline}</p>
               </div>
 
-              {/* Collapsible Optional Settings (PIN + 12-Day Mode) */}
-              <details className="mt-3 rounded-xl border border-[#E5D6BB] bg-white/70 px-3 py-2 text-xs">
-                <summary className="flex cursor-pointer list-none items-center gap-1.5 font-semibold text-[#4B5563]">
-                  <KeyRound className="h-3.5 w-3.5 text-[#D8A746]" />
-                  Optional: 12-day mode or owner PIN ({timezone})
-                </summary>
-                <div className="mt-3 space-y-2.5">
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setMode(24)}
-                      className={`min-h-9 rounded-lg border text-xs font-semibold ${
-                        mode === 24
-                          ? "border-[#B52D50] bg-[#FCEBED] text-[#8F1D3A]"
-                          : "border-[#E5D6BB] bg-white"
-                      }`}
-                    >
-                      24 Doors (Dec 1–24)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMode(12)}
-                      className={`min-h-9 rounded-lg border text-xs font-semibold ${
-                        mode === 12
-                          ? "border-[#B52D50] bg-[#FCEBED] text-[#8F1D3A]"
-                          : "border-[#E5D6BB] bg-white"
-                      }`}
-                    >
-                      12 Days (Custom)
-                    </button>
-                  </div>
-                  {mode === 12 && (
+              {/* Direct 24 Doors / 12 Days Mode Selector */}
+              <div className="mt-4">
+                <span className="mb-1.5 block text-xs font-bold text-[#4B5563]">Doors</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMode(24)}
+                    className={`min-h-10 rounded-xl border-2 text-xs font-bold transition ${
+                      mode === 24
+                        ? "border-[#B52D50] bg-[#FCEBED] text-[#8F1D3A]"
+                        : "border-[#E5D6BB] bg-white text-[#443B36]"
+                    }`}
+                  >
+                    24 Doors (Dec 1–24)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode(12)}
+                    className={`min-h-10 rounded-xl border-2 text-xs font-bold transition ${
+                      mode === 12
+                        ? "border-[#B52D50] bg-[#FCEBED] text-[#8F1D3A]"
+                        : "border-[#E5D6BB] bg-white text-[#443B36]"
+                    }`}
+                  >
+                    12 Days (Custom)
+                  </button>
+                </div>
+                {mode === 12 && (
+                  <div className="mt-2">
+                    <label htmlFor="customStart" className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
+                      Start date ({timezone})
+                    </label>
                     <input
+                      id="customStart"
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="min-h-10 w-full rounded-lg border border-[#E5D6BB] bg-white px-3 text-sm"
+                      className="min-h-10 w-full rounded-xl border border-[#E5D6BB] bg-white px-3 text-sm"
                     />
-                  )}
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="4–6 digit owner PIN (optional)"
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    className="min-h-10 w-full rounded-lg border border-[#E5D6BB] bg-white px-3 text-sm"
-                  />
-                </div>
-              </details>
+                  </div>
+                )}
+              </div>
 
               {error && (
                 <div

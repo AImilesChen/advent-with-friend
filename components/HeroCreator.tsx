@@ -25,8 +25,8 @@ interface CreatedResult {
 }
 
 export function HeroCreator({
-  defaultHeading = "Fill 24 Christmas Doors With Friends' Notes",
-  defaultSubhead = "Group-chat wishes vanish in five minutes. Create a 24-door online advent calendar in 30 seconds, share one link, and let friends secretly fill each day until Christmas.",
+  defaultHeading = "Advent With Friends",
+  defaultSubhead = "Create a free 24-door advent calendar, share one link, and let friends secretly fill each day until Christmas.",
 }: {
   defaultHeading?: string;
   defaultSubhead?: string;
@@ -126,28 +126,30 @@ export function HeroCreator({
     <section
       id="top"
       style={{ background: currentTheme.heroBg }}
-      className="relative overflow-hidden py-7 text-[#FFF9ED] transition-all duration-200 sm:py-10"
+      className="relative overflow-hidden py-5 text-[#FFF9ED] transition-all duration-200 sm:py-7"
     >
       <div className="hero-snow-dots pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="site-container relative z-10 grid grid-cols-1 items-start gap-7 lg:grid-cols-[1.45fr_1fr]">
-        {/* Left 60%: Compact Heading + Live 6x4 Interactive Gift Door Preview */}
+      <div className="site-container relative z-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.68fr_1fr]">
+        {/* Left ~63%: Compact Heading + Larger 6x4 Interactive Gift Door Preview */}
         <div>
-          <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#F2D58B] uppercase">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Christmas 2026 · Free 24-Door &amp; 12-Day Calendars
-          </p>
-          <h1 className="font-display m-0 text-[28px] leading-[1.12] font-bold tracking-tight text-[#FFF9ED] sm:text-[38px]">
-            {defaultHeading}
-          </h1>
-          <p className="mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-[#FFF9ED]/85">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="font-display m-0 text-2xl leading-tight font-bold tracking-tight text-[#FFF9ED] sm:text-[28px]">
+              {defaultHeading}
+            </h1>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide text-[#F2D58B] uppercase">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Free · No Signup
+            </span>
+          </div>
+          <p className="mt-1 max-w-[600px] text-[13.5px] leading-snug text-[#FFF9ED]/85">
             {defaultSubhead}
           </p>
 
           <div
-            className="mt-5 rounded-[20px] border border-[#F2D58B]/25 bg-[#0F1A38]/45 p-3.5"
+            className="mt-3.5 rounded-[20px] border border-[#F2D58B]/28 bg-[#0F1A38]/48 p-4"
             aria-label="Interactive calendar preview"
           >
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#FFF9ED]/85">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#FFF9ED]/85">
               <strong className="font-display text-sm text-[#FFF9ED]">
                 {displayName}&apos;s Advent Calendar
               </strong>
@@ -159,8 +161,8 @@ export function HeroCreator({
             <div
               className={
                 mode === 24
-                  ? "grid grid-cols-4 gap-2 sm:grid-cols-6"
-                  : "grid grid-cols-3 gap-2.5 sm:grid-cols-4"
+                  ? "grid grid-cols-4 gap-2.5 sm:grid-cols-6"
+                  : "grid grid-cols-3 gap-3 sm:grid-cols-4"
               }
             >
               {Array.from({ length: mode }, (_, idx) => {
@@ -175,11 +177,11 @@ export function HeroCreator({
                     key={day}
                     className={`gift-door-tile ${colorClass} flex aspect-square flex-col items-center justify-center`}
                   >
-                    <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/60 bg-[#17264D]/80 px-2 py-0.5 text-sm font-bold text-[#FFF9ED]">
+                    <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/65 bg-[#17264D]/82 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
                       {day}
                     </span>
                     {isSampleFilled && (
-                      <span className="relative z-10 mt-1 rounded bg-[#17264D]/85 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#F2D58B] uppercase">
+                      <span className="relative z-10 mt-1 rounded bg-[#17264D]/88 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#F2D58B] uppercase">
                         Filled
                       </span>
                     )}

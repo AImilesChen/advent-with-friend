@@ -8,8 +8,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Free Online Advent Calendar for Friends | Advent With Friend",
-    template: "%s | Advent With Friend",
+    default: "Advent With Friends — Free Online 24-Door Advent Calendar",
+    template: "%s | Advent With Friends",
   },
   description:
     "Create a 24-door online advent calendar in 30 seconds. Share one link so friends drop secret notes that unlock daily in December. Free, no signup.",

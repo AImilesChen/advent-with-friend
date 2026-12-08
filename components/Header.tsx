@@ -1,0 +1,92 @@
+"use client";
+
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[#E7DCCB]/15 bg-[#17264D]">
+      <div className="site-container flex min-h-16 items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="font-display inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#FFF9ED] no-underline"
+        >
+          <img
+            src="/assets/logo.png"
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-lg object-cover"
+          />
+          <span>Advent With Friend</span>
+        </Link>
+
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
+          <Link href="/christmas" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
+            Christmas
+          </Link>
+          <Link href="/birthday" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
+            Birthday
+          </Link>
+          <Link href="/how-it-works" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
+            How It Works
+          </Link>
+          <Link href="/pricing" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
+            Pricing
+          </Link>
+          <Link href="/help" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
+            Help
+          </Link>
+          <Link
+            href="/#create-form"
+            className="rounded-full border border-[#F2D58B]/60 px-4 py-2 text-sm font-semibold text-[#FFF9ED] transition hover:bg-[#F2D58B]/15"
+          >
+            Create Free
+          </Link>
+        </nav>
+
+        <button
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#FFF9ED]/20 text-[#FFF9ED] md:hidden"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-[#E7DCCB]/15 bg-[#17264D] px-4 py-4 md:hidden">
+          <div className="site-container flex flex-col gap-3">
+            <Link href="/christmas" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
+              Christmas Calendar
+            </Link>
+            <Link href="/birthday" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
+              Birthday Surprise
+            </Link>
+            <Link href="/how-it-works" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
+              How It Works
+            </Link>
+            <Link href="/pricing" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
+              Pricing
+            </Link>
+            <Link href="/help" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
+              Help Center
+            </Link>
+            <Link
+              href="/#create-form"
+              onClick={() => setOpen(false)}
+              className="btn-primary mt-2 w-full text-center no-underline"
+            >
+              Create My Free Calendar
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

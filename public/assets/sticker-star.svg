@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Star sticker">
+  <circle cx="32" cy="32" r="28" fill="#FFF3D9" stroke="#D8A746" stroke-width="2.5"/>
+  <path d="M32 14L36.9 24.1L48 25.7L40 33.5L41.9 44.5L32 39.3L22.1 44.5L24 33.5L16 25.7L27.1 24.1L32 14Z" fill="#D8A746" stroke="#B58B45" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="32" cy="30" r="3" fill="#FFF9ED" opacity="0.65"/>
+</svg>

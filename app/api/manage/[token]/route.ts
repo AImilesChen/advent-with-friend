@@ -1,0 +1,234 @@
+import { getDb } from "@/lib/db";
+import { getTodayInTimezone, isDoorUnlocked, sha256Hex } from "@/lib/security";
+
+interface CredEventRow {
+  id: string;
+  code: string;
+  owner_name: string;
+  theme: string;
+  mode: number;
+  start_date: string;
+  timezone: string;
+  deleted_at: string | null;
+  pin_hash: string | null;
+}
+
+interface DoorRow {
+  id: string;
+  day_number: number;
+  unlock_date: string;
+  opened_at: string | null;
+}
+
+interface MessageRow {
+  id: string;
+  day_number: number;
+  sender_name: string;
+  is_anonymous: number;
+  body: string;
+  sticker: string;
+  wrap_type: string;
+  reply_event_code: string | null;
+  created_at: string;
+}
+
+async function resolveOrganizerEvent(token: string) {
+  const db = await getDb();
+  const tokenHash = await sha256Hex(token);
+  const row = await db
+    .prepare(
+      `SELECT e.id, e.code, e.owner_name, e.theme, e.mode, e.start_date, e.timezone, e.deleted_at, c.pin_hash
+       FROM event_credentials c
+       JOIN events e ON e.id = c.event_id
+       WHERE c.manager_token_hash = ?`
+    )
+    .bind(tokenHash)
+    .first<CredEventRow>();
+  return { db, row };
+}
+
+async function verifyPin(row: CredEventRow, pinHeader: string | null): Promise<boolean> {
+  if (!row.pin_hash) return true;
+  if (!pinHeader) return false;
+  const candidate = await sha256Hex(`pin:${row.id}:${pinHeader.trim()}`);
+  return candidate === row.pin_hash;
+}
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ token: string }> }
+) {
+  try {
+    const { token } = await context.params;
+    const { db, row } = await resolveOrganizerEvent(token);
+
+    if (!row || row.deleted_at) {
+      return Response.json({ error: "Manager link not found or expired." }, { status: 404 });
+    }
+
+    const pinOk = await verifyPin(row, request.headers.get("x-organizer-pin"));
+    if (!pinOk) {
+      return Response.json(
+        { requiresPin: true, ownerName: row.owner_name, mode: row.mode },
+        { status: 401 }
+      );
+    }
+
+    const doorsRes = await db
+      .prepare(
+        `SELECT id, day_number, unlock_date, opened_at
+         FROM doors WHERE event_id = ? ORDER BY day_number ASC`
+      )
+      .bind(row.id)
+      .all<DoorRow>();
+
+    const msgsRes = await db
+      .prepare(
+        `SELECT id, day_number, sender_name, is_anonymous, body, sticker, wrap_type, reply_event_code, created_at
+         FROM messages WHERE event_id = ? AND deleted_at IS NULL`
+      )
+      .bind(row.id)
+      .all<MessageRow>();
+
+    const msgByDay = new Map<number, MessageRow>();
+    for (const m of msgsRes.results) {
+      msgByDay.set(m.day_number, m);
+    }
+
+    const todayInTz = getTodayInTimezone(row.timezone);
+    let readyCount = 0;
+    let openedCount = 0;
+    let nextUnlockDate: string | null = null;
+
+    const doors = doorsRes.results.map((d) => {
+      const msg = msgByDay.get(d.day_number);
+      const unlocked = isDoorUnlocked(d.unlock_date, row.timezone);
+      const filled = Boolean(msg);
+      const opened = Boolean(d.opened_at);
+
+      if (unlocked && filled && !opened) readyCount++;
+      if (opened) openedCount++;
+      if (!unlocked && !nextUnlockDate) nextUnlockDate = d.unlock_date;
+
+      // STRICT SERVER-SIDE PRIVACY (PRD 4.5): Never send body before unlock_date!
+      return {
+        dayNumber: d.day_number,
+        unlockDate: d.unlock_date,
+        unlocked,
+        filled,
+        opened,
+        openedAt: d.opened_at,
+        senderDisplayName: msg ? (msg.is_anonymous ? "Anonymous" : msg.sender_name) : null,
+        sticker: msg?.sticker || null,
+        wrapType: msg?.wrap_type || null,
+        message:
+          unlocked && msg
+            ? {
+                id: msg.id,
+                body: msg.body,
+                isAnonymous: Boolean(msg.is_anonymous),
+                replyEventCode: msg.is_anonymous ? null : msg.reply_event_code,
+                createdAt: msg.created_at,
+              }
+            : null,
+      };
+    });
+
+    return Response.json({
+      code: row.code,
+      ownerName: row.owner_name,
+      theme: row.theme,
+      mode: row.mode,
+      startDate: row.start_date,
+      timezone: row.timezone,
+      todayInTz,
+      hasPin: Boolean(row.pin_hash),
+      progress: {
+        totalDoors: row.mode,
+        filledCount: msgsRes.results.length,
+        emptyCount: row.mode - msgsRes.results.length,
+        readyCount,
+        openedCount,
+        nextUnlockDate,
+      },
+      doors,
+    });
+  } catch (err) {
+    console.error("Get organizer dashboard failed:", err);
+    return Response.json({ error: "Could not load your calendar." }, { status: 500 });
+  }
+}
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ token: string }> }
+) {
+  try {
+    const { token } = await context.params;
+    const { db, row } = await resolveOrganizerEvent(token);
+
+    if (!row || row.deleted_at) {
+      return Response.json({ error: "Manager link not found." }, { status: 404 });
+    }
+
+    const pinOk = await verifyPin(row, request.headers.get("x-organizer-pin"));
+    if (!pinOk) {
+      return Response.json({ error: "Incorrect organizer PIN." }, { status: 401 });
+    }
+
+    const body = (await request.json()) as {
+      action?: "open" | "delete_message" | "delete_event";
+      dayNumber?: number;
+      messageId?: string;
+    };
+
+    if (body.action === "open") {
+      const dayNumber = Number(body.dayNumber);
+      const door = await db
+        .prepare(`SELECT id, unlock_date, opened_at FROM doors WHERE event_id = ? AND day_number = ?`)
+        .bind(row.id, dayNumber)
+        .first<DoorRow>();
+
+      if (!door) {
+        return Response.json({ error: "Door not found." }, { status: 404 });
+      }
+      if (!isDoorUnlocked(door.unlock_date, row.timezone)) {
+        return Response.json(
+          { error: `This door unlocks on ${door.unlock_date} at midnight (${row.timezone}). No peeking!` },
+          { status: 403 }
+        );
+      }
+
+      if (!door.opened_at) {
+        await db
+          .prepare(`UPDATE doors SET opened_at = datetime('now') WHERE id = ?`)
+          .bind(door.id)
+          .run();
+      }
+      return Response.json({ ok: true, dayNumber });
+    }
+
+    if (body.action === "delete_message" && body.messageId) {
+      await db
+        .prepare(
+          `UPDATE messages SET deleted_at = datetime('now') WHERE id = ? AND event_id = ?`
+        )
+        .bind(body.messageId, row.id)
+        .run();
+      return Response.json({ ok: true });
+    }
+
+    if (body.action === "delete_event") {
+      await db
+        .prepare(`UPDATE events SET deleted_at = datetime('now') WHERE id = ?`)
+        .bind(row.id)
+        .run();
+      return Response.json({ ok: true });
+    }
+
+    return Response.json({ error: "Unsupported action." }, { status: 400 });
+  } catch (err) {
+    console.error("Organizer action failed:", err);
+    return Response.json({ error: "Action failed. Please retry." }, { status: 500 });
+  }
+}

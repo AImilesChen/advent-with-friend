@@ -1,0 +1,89 @@
+export const SITE_URL = "https://advent-with-friend.win";
+export const SITE_NAME = "Advent With Friend";
+export const SUPPORT_EMAIL = "support@advent-with-friend.win";
+
+export type ThemeId = "snowy" | "gingerbread" | "candy";
+
+export interface ThemeMeta {
+  id: ThemeId;
+  name: string;
+  badge: string;
+  swatch: string;
+  heroBg: string;
+  isPremium?: boolean;
+}
+
+export const FREE_THEMES: ThemeMeta[] = [
+  {
+    id: "snowy",
+    name: "Snowy",
+    badge: "Free",
+    swatch: "linear-gradient(135deg, #17264D, #477CA4)",
+    heroBg: "linear-gradient(180deg, #17264D 0%, #203463 68%, #263D70 100%)",
+  },
+  {
+    id: "gingerbread",
+    name: "Gingerbread",
+    badge: "Free",
+    swatch: "linear-gradient(135deg, #4A2B1D, #D8A746)",
+    heroBg: "linear-gradient(180deg, #2D1B14 0%, #4A2B1D 68%, #5D3725 100%)",
+  },
+  {
+    id: "candy",
+    name: "Candy Cane",
+    badge: "Free",
+    swatch: "linear-gradient(135deg, #B52D50, #F66A80)",
+    heroBg: "linear-gradient(180deg, #3C1628 0%, #59203A 68%, #702948 100%)",
+  },
+];
+
+export const STICKERS = [
+  { id: "heart", label: "Heart", src: "/assets/sticker-heart.svg" },
+  { id: "star", label: "Star", src: "/assets/sticker-star.svg" },
+  { id: "snowflake", label: "Snowflake", src: "/assets/sticker-snowflake.svg" },
+] as const;
+
+export const WRAPS = [
+  { id: "classic", label: "Classic", stars: 0, badge: "Free", desc: "Warm festive paper envelope" },
+  { id: "gold_foil", label: "Gold Foil", stars: 5, badge: "5 Stars (Phase 2)", desc: "Shimmering gold foil seal" },
+  { id: "frosted", label: "Frosted", stars: 8, badge: "8 Stars (Phase 2)", desc: "Icy winter frost trim" },
+  { id: "northern_lights", label: "Northern Lights", stars: 12, badge: "12 Stars (Phase 2)", desc: "Aurora shimmer wrap" },
+] as const;
+
+export const FREE_DOORS_PER_VISITOR = 3;
+export const MAX_MESSAGE_LENGTH = 200;
+
+export const HOMEPAGE_FAQS = [
+  {
+    q: "Is Advent With Friend really free to create and share?",
+    a: "Yes, creating a 24-door or 12-day calendar, sharing your link, and opening daily notes are 100% free. Friends can fill up to 3 doors per calendar at no cost with free themes and stickers. You only pay if you choose optional Stars, special wraps, or a Golden Calendar upgrade.",
+  },
+  {
+    q: "Do my friends need to sign up or download an app?",
+    a: "No, neither you nor your friends need an account or an app. Friends tap your link inside WhatsApp, Instagram, or any browser, pick an empty door, write a note up to 200 characters, and seal it in under a minute.",
+  },
+  {
+    q: "Can I peek at my friends' notes before the unlock date?",
+    a: "No, unopened doors stay locked on our server until midnight of their scheduled date in your chosen timezone. You can see which doors are filled and how many notes have arrived, but the message stays hidden until reveal day.",
+  },
+  {
+    q: "What if I create my calendar after December 1?",
+    a: "You can start anytime in December or pick our 12-day mode with custom dates. Any door whose date has already passed unlocks as soon as a friend fills it, so you never miss a single note even if you start late.",
+  },
+  {
+    q: "Are Stars or calendar upgrades a recurring subscription?",
+    a: "No, every purchase is a one-time payment via Stripe with zero auto-renewal. Stars never expire, cannot be exchanged for cash or transferred between users, and restore on any device through a one-time email verification link.",
+  },
+  {
+    q: "What is your refund policy for Stars and upgrades?",
+    a: "Unused Stars, unapplied themes, and unsent gifts qualify for a full refund within 14 days of purchase. Partially used Star packs may receive a prorated refund on the unused paid balance, alongside your statutory rights. Refunds return in 5–10 business days.",
+  },
+  {
+    q: "How long are my calendar and notes kept, and can I delete them?",
+    a: "Your calendar and notes stay active for 180 days after your event ends unless you remove them sooner. Organizers can delete individual notes or the whole calendar anytime from their manager link, and friends can delete their own notes with one tap.",
+  },
+  {
+    q: "Who can use Advent With Friend, and how is privacy handled?",
+    a: "Advent With Friend is for users aged 13 and older (or 16+ in the EU/UK without guardian consent). We never store card numbers, never sell personal data, and keep personal calendars unindexed by search engines. Email support@advent-with-friend.win for deletion requests.",
+  },
+] as const;

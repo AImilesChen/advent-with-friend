@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+:root {
+  --color-ink: #263044;
+  --color-body: #4B5563;
+  --color-muted: #85818A;
+  --color-paper: #FFF9ED;
+  --color-paper-deep: #F4EBDD;
+  --color-white: #FFFFFF;
+  --color-line: #E7DCCB;
+  --color-focus: #2F6FED;
+
+  --color-success: #237A57;
+  --color-success-bg: #E8F4ED;
+  --color-warning: #A96B16;
+  --color-warning-bg: #FFF3D9;
+  --color-danger: #B4233C;
+  --color-danger-bg: #FCEBED;
+  --color-info: #315D91;
+  --color-info-bg: #EAF1FA;
+
+  --xmas-bg-night: #17264D;
+  --xmas-bg-mid: #263D70;
+  --xmas-red: #B52D50;
+  --xmas-red-light: #E45B73;
+  --xmas-red-cta-start: #F66A80;
+  --xmas-red-cta-end: #B92345;
+  --xmas-red-cta-border: #F98A9A;
+  --xmas-gold: #D8A746;
+  --xmas-gold-light: #F2D58B;
+  --xmas-pine: #267456;
+  --xmas-blue: #477CA4;
+  --xmas-purple: #9664A1;
+  --xmas-paper: #FFF9ED;
+  --xmas-paper-text: #443B36;
+  --xmas-border: #E5D6BB;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--xmas-paper-text);
+  background: var(--xmas-bg-night);
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.site-container {
+  width: 100%;
+  max-width: 1060px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .site-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--xmas-red-cta-border);
+  background: linear-gradient(180deg, var(--xmas-red-cta-start), var(--xmas-red-cta-end));
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 4px 0 rgba(105, 25, 47, 0.35), 0 8px 16px rgba(20, 20, 30, 0.18);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid #d9c39d;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: background-color 150ms ease, transform 150ms ease;
+  cursor: pointer;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #fff8eb;
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.gift-door-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 249, 237, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 10px rgba(10, 16, 34, 0.28);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease;
+}
+
+.gift-door-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 43%,
+    rgba(216, 167, 70, 0.72) 43%,
+    rgba(242, 213, 139, 0.85) 57%,
+    transparent 57%
+  );
+  pointer-events: none;
+}
+
+.gift-door-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 43%,
+    rgba(216, 167, 70, 0.64) 43%,
+    rgba(242, 213, 139, 0.74) 57%,
+    transparent 57%
+  );
+  pointer-events: none;
+}
+
+.gift-door-tile:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 18px rgba(10, 16, 34, 0.36);
+}
+
+.hero-snow-dots {
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255, 249, 237, 0.35) 50%, transparent 100%),
+    radial-gradient(2px 2px at 44% 12%, rgba(255, 249, 237, 0.28) 50%, transparent 100%),
+    radial-gradient(3px 3px at 78% 22%, rgba(242, 213, 139, 0.3) 50%, transparent 100%),
+    radial-gradient(2px 2px at 88% 64%, rgba(255, 249, 237, 0.25) 50%, transparent 100%),
+    radial-gradient(2px 2px at 22% 76%, rgba(255, 249, 237, 0.25) 50%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

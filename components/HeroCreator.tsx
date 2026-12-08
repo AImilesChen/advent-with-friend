@@ -161,9 +161,7 @@ export function HeroCreator({
   const router = useRouter();
   const [ownerName, setOwnerName] = useState("");
   const [mode, setMode] = useState<24 | 12>(24);
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [theme, setTheme] = useState<ThemeId>("snowy");
-  const [pin, setPin] = useState("");
   const [friendCode, setFriendCode] = useState("");
   const [showCodeInput, setShowCodeInput] = useState(false);
   const [honeypot, setHoneypot] = useState("");
@@ -192,25 +190,21 @@ export function HeroCreator({
       setError("Please enter your name.");
       return;
     }
-    if (pin.trim() && !/^\d{4,6}$/.test(pin.trim())) {
-      setError("PIN must be 4–6 digits.");
-      return;
-    }
 
     setLoading(true);
     trackEvent("hero_cta_click", { location: "hero", mode, theme });
 
     try {
+      const todayDate = new Date().toISOString().slice(0, 10);
       const res = await fetch("/api/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ownerName: ownerName.trim(),
           mode,
-          startDate: mode === 12 ? startDate : undefined,
+          startDate: mode === 12 ? todayDate : undefined,
           theme,
           timezone,
-          pin: pin.trim() || undefined,
           honeypot,
         }),
       });
@@ -331,26 +325,30 @@ export function HeroCreator({
       <div className="hero-snow-dots pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {/* Main Content Stage */}
-      <div className="site-container relative z-10 my-auto grid grid-cols-1 items-center gap-8 py-4 lg:grid-cols-[1.55fr_1fr]">
-        {/* Left: Theme Badge + Large Title + Sculpted 24-Gift Cabinet */}
-        <div>
-          {visual.badge && (
-            <span className="mb-1.5 inline-block rounded-full bg-[#FFF9ED]/92 px-3 py-0.5 text-[10px] font-extrabold tracking-widest text-[#70142A] uppercase shadow-sm">
-              {visual.badge}
-            </span>
-          )}
-          <h1
-            className="font-display m-0 text-3xl leading-[1.1] font-bold tracking-tight text-[#FFF9ED] sm:text-[42px]"
-            style={{ textShadow: "0 2px 14px rgba(10,16,34,0.5)" }}
-          >
-            {defaultHeading}
-          </h1>
-          <p className="mt-1.5 text-base font-semibold text-[#F2D58B] sm:text-[17px]">
-            {defaultSubhead}
-          </p>
+      <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1320px] grid-cols-1 items-stretch gap-7 px-4 py-4 sm:px-6 lg:grid-cols-[1.85fr_1fr] lg:px-8">
+        {/* Left: Theme Badge + Large Title + Sculpted Gift Cabinet */}
+        <div className="flex flex-col justify-between">
+          <div>
+            {visual.badge && (
+              <span className="mb-1.5 inline-block rounded-full bg-[#FFF9ED]/92 px-3 py-0.5 text-[10px] font-extrabold tracking-widest text-[#70142A] uppercase shadow-sm">
+                {visual.badge}
+              </span>
+            )}
+            <h1
+              className="font-display m-0 text-3xl leading-[1.1] font-bold tracking-tight text-[#FFF9ED] sm:text-[42px]"
+              style={{ textShadow: "0 2px 14px rgba(10,16,34,0.5)" }}
+            >
+              {defaultHeading}
+            </h1>
+            <p className="mt-1.5 text-base font-semibold text-[#F2D58B] sm:text-[17px]">
+              {mode === 24
+                ? defaultSubhead
+                : "12 gifts for your friends to fill · free, no signup"}
+            </p>
+          </div>
 
           <div
-            className={`${visual.frameClass} mt-4 rounded-[22px] p-3.5 sm:p-5`}
+            className={`${visual.frameClass} mt-4 flex flex-1 flex-col justify-center rounded-[22px] p-4 sm:p-5`}
             style={{ background: visual.boardBg }}
             aria-label="Interactive calendar preview"
           >
@@ -363,8 +361,11 @@ export function HeroCreator({
             >
               {Array.from({ length: mode }, (_, idx) => {
                 const day = idx + 1;
-                const rowShift = Math.floor(idx / (mode === 24 ? 6 : 4)) * 2;
-                const g = visual.gifts[(idx + rowShift) % visual.gifts.length];
+                const colorIdx =
+                  mode === 24
+                    ? (idx + Math.floor(idx / 6) * 2) % visual.gifts.length
+                    : idx % visual.gifts.length;
+                const g = visual.gifts[colorIdx];
                 return (
                   <div
                     key={day}
@@ -396,10 +397,10 @@ export function HeroCreator({
           </div>
         </div>
 
-        {/* Right: Sleek Warm Paper Create Card (All 6 Themes Directly Clickable) */}
+        {/* Right: Sleek Warm Paper Create Card (Aligned Symmetrically with Left Stage) */}
         <aside
           id="create-form"
-          className="rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-6 text-[#443B36] shadow-2xl"
+          className="flex flex-col justify-center rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-6 text-[#443B36] shadow-2xl"
           aria-label="Create your calendar form"
         >
           {created ? (
@@ -461,8 +462,9 @@ export function HeroCreator({
           ) : (
             <form onSubmit={handleSubmit} noValidate>
               <p className="text-[15px] leading-snug font-medium text-[#263044]">
-                Name your calendar and get one link. Each friend fills a door with a note, and you
-                open one door a day from December 1 to 24.
+                {mode === 24
+                  ? "Name your calendar and get one link. Each friend fills a door with a note, and you open one door a day from December 1 to 24."
+                  : "Name your calendar and get one link. Each friend fills a door with a note, and you open one door a day for 12 days starting today."}
               </p>
 
               <input
@@ -585,23 +587,9 @@ export function HeroCreator({
                         : "border-[#E5D6BB] bg-white text-[#443B36]"
                     }`}
                   >
-                    12 Days (Custom)
+                    12 Doors (12 Days)
                   </button>
                 </div>
-                {mode === 12 && (
-                  <div className="mt-2">
-                    <label htmlFor="customStart" className="mb-1 block text-[11px] font-semibold text-[#4B5563]">
-                      Start date ({timezone})
-                    </label>
-                    <input
-                      id="customStart"
-                      type="date"
-                      value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
-                      className="min-h-10 w-full rounded-xl border border-[#E5D6BB] bg-white px-3 text-sm"
-                    />
-                  </div>
-                )}
               </div>
 
               {error && (

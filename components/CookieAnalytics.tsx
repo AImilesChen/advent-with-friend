@@ -47,10 +47,14 @@ function injectAnalyticsScripts() {
 }
 
 export function CookieAnalytics() {
+  const hasAnalyticsConfigured = Boolean(
+    process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_CLARITY_ID
+  );
   const [consent, setConsent] = useState<ConsentValue>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (!hasAnalyticsConfigured) return;
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY) as ConsentValue;
       if (saved === "accepted") {
@@ -70,7 +74,7 @@ export function CookieAnalytics() {
     const onOpen = () => setVisible(true);
     window.addEventListener("awf:open-cookie-settings", onOpen);
     return () => window.removeEventListener("awf:open-cookie-settings", onOpen);
-  }, []);
+  }, [hasAnalyticsConfigured]);
 
   const choose = (choice: "accepted" | "rejected") => {
     try {

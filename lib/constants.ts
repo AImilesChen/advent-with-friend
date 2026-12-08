@@ -2,7 +2,15 @@ export const SITE_URL = "https://advent-with-friend.win";
 export const SITE_NAME = "Advent With Friend";
 export const SUPPORT_EMAIL = "support@advent-with-friend.win";
 
-export type ThemeId = "snowy" | "gingerbread" | "candy";
+export type ThemeId =
+  | "snowy"
+  | "gingerbread"
+  | "candy"
+  | "birthday_dream"
+  | "champagne_glow"
+  | "lavender_party";
+
+export type EventScene = "christmas" | "birthday_wall" | "birthday_countdown";
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -36,6 +44,32 @@ export const FREE_THEMES: ThemeMeta[] = [
     heroBg: "linear-gradient(180deg, #3C1628 0%, #59203A 68%, #702948 100%)",
   },
 ];
+
+export const BIRTHDAY_THEMES: ThemeMeta[] = [
+  {
+    id: "birthday_dream",
+    name: "Birthday Dream",
+    badge: "Free",
+    swatch: "linear-gradient(135deg, #D86D92, #E8C77B)",
+    heroBg: "linear-gradient(180deg, #FFF3F6 0%, #F6DCE8 100%)",
+  },
+  {
+    id: "lavender_party",
+    name: "Lavender Party",
+    badge: "Free",
+    swatch: "linear-gradient(135deg, #8D6AA8, #D8B8E8)",
+    heroBg: "linear-gradient(180deg, #F6F0FA 0%, #E8D9F2 100%)",
+  },
+  {
+    id: "champagne_glow",
+    name: "Champagne Glow",
+    badge: "Free",
+    swatch: "linear-gradient(135deg, #D6B879, #F5A7A0)",
+    heroBg: "linear-gradient(180deg, #FFF9ED 0%, #F7E8D0 100%)",
+  },
+];
+
+export const ALL_THEMES: ThemeMeta[] = [...FREE_THEMES, ...BIRTHDAY_THEMES];
 
 export const STICKERS = [
   { id: "heart", label: "Heart", src: "/assets/sticker-heart.svg" },

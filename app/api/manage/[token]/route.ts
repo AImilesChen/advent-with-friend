@@ -4,6 +4,7 @@ import { getTodayInTimezone, isDoorUnlocked, sha256Hex } from "@/lib/security";
 interface CredEventRow {
   id: string;
   code: string;
+  scene: string;
   owner_name: string;
   theme: string;
   mode: number;
@@ -35,9 +36,9 @@ interface MessageRow {
 async function resolveOrganizerEvent(token: string) {
   const db = await getDb();
   const tokenHash = await sha256Hex(token);
-  const row = await db
+    const row = await db
     .prepare(
-      `SELECT e.id, e.code, e.owner_name, e.theme, e.mode, e.start_date, e.timezone, e.deleted_at, c.pin_hash
+      `SELECT e.id, e.code, e.scene, e.owner_name, e.theme, e.mode, e.start_date, e.timezone, e.deleted_at, c.pin_hash
        FROM event_credentials c
        JOIN events e ON e.id = c.event_id
        WHERE c.manager_token_hash = ?`
@@ -134,8 +135,28 @@ export async function GET(
       };
     });
 
+    const wallUnlocked =
+      row.scene === "birthday_wall" && doorsRes.results[0]
+        ? isDoorUnlocked(doorsRes.results[0].unlock_date, row.timezone)
+        : false;
+
+    const wallWishes =
+      row.scene === "birthday_wall"
+        ? msgsRes.results.map((m) => ({
+            id: m.id,
+            senderDisplayName: m.is_anonymous ? "Anonymous" : m.sender_name,
+            sticker: m.sticker,
+            createdAt: m.created_at,
+            // STRICT SERVER-SIDE PRIVACY: Never leak wish body before birthday reveal date!
+            body: wallUnlocked ? m.body : null,
+            isAnonymous: Boolean(m.is_anonymous),
+            replyEventCode: m.is_anonymous ? null : m.reply_event_code,
+          }))
+        : [];
+
     return Response.json({
       code: row.code,
+      scene: row.scene,
       ownerName: row.owner_name,
       theme: row.theme,
       mode: row.mode,
@@ -143,10 +164,12 @@ export async function GET(
       timezone: row.timezone,
       todayInTz,
       hasPin: Boolean(row.pin_hash),
+      wallUnlocked,
+      wallWishes,
       progress: {
         totalDoors: row.mode,
         filledCount: msgsRes.results.length,
-        emptyCount: row.mode - msgsRes.results.length,
+        emptyCount: Math.max(0, row.mode - msgsRes.results.length),
         readyCount,
         openedCount,
         nextUnlockDate,

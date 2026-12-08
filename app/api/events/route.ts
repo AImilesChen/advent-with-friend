@@ -1,4 +1,4 @@
-import { FREE_THEMES, type ThemeId } from "@/lib/constants";
+import { ALL_THEMES, type EventScene, type ThemeId } from "@/lib/constants";
 import { checkRateLimit, getDb } from "@/lib/db";
 import {
   addDaysToIsoDate,
@@ -9,11 +9,13 @@ import {
   sha256Hex,
 } from "@/lib/security";
 
-const VALID_THEMES = new Set<string>(FREE_THEMES.map((t) => t.id));
+const VALID_THEMES = new Set<string>(ALL_THEMES.map((t) => t.id));
+const VALID_SCENES = new Set<EventScene>(["christmas", "birthday_wall", "birthday_countdown"]);
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
+      scene?: EventScene;
       ownerName?: string;
       theme?: string;
       mode?: number;
@@ -23,25 +25,40 @@ export async function POST(request: Request) {
       honeypot?: string;
     };
 
-    // Bot honeypot silently rejected
     if (body.honeypot && body.honeypot.trim().length > 0) {
       return Response.json({ error: "Invalid submission." }, { status: 400 });
     }
 
     const ownerName = sanitizePlainText(body.ownerName || "", 40);
     if (!ownerName) {
-      return Response.json({ error: "Please enter your name." }, { status: 400 });
+      return Response.json({ error: "Please enter a name." }, { status: 400 });
     }
 
-    const mode = body.mode === 12 ? 12 : 24;
+    const scene: EventScene = VALID_SCENES.has(body.scene as EventScene)
+      ? (body.scene as EventScene)
+      : "christmas";
+
+    let mode = 24;
+    if (scene === "christmas") {
+      mode = body.mode === 12 ? 12 : 24;
+    } else if (scene === "birthday_wall") {
+      mode = 1;
+    } else if (scene === "birthday_countdown") {
+      mode = body.mode === 3 || body.mode === 7 || body.mode === 12 ? body.mode : 7;
+    }
+
+    const defaultTheme: ThemeId = scene === "christmas" ? "snowy" : "birthday_dream";
     const theme: ThemeId = VALID_THEMES.has(body.theme || "")
       ? (body.theme as ThemeId)
-      : "snowy";
+      : defaultTheme;
 
     const currentYear = new Date().getUTCFullYear();
-    let startDate = `${currentYear}-12-01`;
-    if (mode === 12 && body.startDate && /^\d{4}-\d{2}-\d{2}$/.test(body.startDate)) {
-      startDate = body.startDate;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    let startDate = scene === "christmas" ? `${currentYear}-12-01` : todayIso;
+    if (body.startDate && /^\d{4}-\d{2}-\d{2}$/.test(body.startDate)) {
+      if (scene !== "christmas" || mode === 12) {
+        startDate = body.startDate;
+      }
     }
 
     const timezone = sanitizePlainText(body.timezone || "America/New_York", 64) || "America/New_York";
@@ -53,12 +70,11 @@ export async function POST(request: Request) {
 
     const db = await getDb();
 
-    // Rate limit: max 10 calendars per hour per IP hash
     const ipHash = await sha256Hex(`create:${getClientIp(request)}`);
-    const allowed = await checkRateLimit(db, ipHash, "create_event", 10, 60);
+    const allowed = await checkRateLimit(db, ipHash, "create_event", 15, 60);
     if (!allowed) {
       return Response.json(
-        { error: "Too many calendars created recently. Please try again later." },
+        { error: "Too many surprises created recently. Please try again later." },
         { status: 429 }
       );
     }
@@ -72,9 +88,9 @@ export async function POST(request: Request) {
     await db
       .prepare(
         `INSERT INTO events (id, code, scene, owner_name, theme, mode, start_date, timezone)
-         VALUES (?, ?, 'christmas', ?, ?, ?, ?, ?)`
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
-      .bind(eventId, code, ownerName, theme, mode, startDate, timezone)
+      .bind(eventId, code, scene, ownerName, theme, mode, startDate, timezone)
       .run();
 
     await db
@@ -87,7 +103,9 @@ export async function POST(request: Request) {
 
     const doorStatements = [];
     for (let day = 1; day <= mode; day++) {
-      const unlockDate = addDaysToIsoDate(startDate, day - 1);
+      // For birthday_countdown, startDate is the birthday (final day), so countdown leads up to it
+      const offset = scene === "birthday_countdown" ? day - mode : day - 1;
+      const unlockDate = addDaysToIsoDate(startDate, offset);
       doorStatements.push(
         db
           .prepare(
@@ -102,6 +120,7 @@ export async function POST(request: Request) {
       {
         eventId,
         code,
+        scene,
         ownerName,
         theme,
         mode,
@@ -117,7 +136,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Create event failed:", err);
     return Response.json(
-      { error: "Could not create your calendar right now. Please try again." },
+      { error: "Could not create your surprise right now. Please try again." },
       { status: 500 }
     );
   }

@@ -73,11 +73,13 @@ export default function HomePage() {
             </article>
 
             <article className="rounded-[20px] border border-[#E5D6BB] bg-white p-6">
-              <span className="inline-block rounded-full bg-[#FFF3D9] px-2.5 py-0.5 text-[11px] font-bold text-[#A96B16]">
-                Coming Next
+              <span className="inline-block rounded-full bg-[#E8F4ED] px-2.5 py-0.5 text-[11px] font-bold text-[#237A57]">
+                Available Now
               </span>
               <h3 className="font-display mt-2.5 text-xl font-bold text-[#263044]">
-                Birthday Wish Wall &amp; 2D Cake
+                <Link href="/birthday" className="hover:text-[#B52D50] hover:underline">
+                  Birthday Wish Wall &amp; 2D Cake
+                </Link>
               </h3>
               <p className="mt-2 text-[15px] text-[#4B5563]">
                 Passing a paper card around a group chat is messy, and half your friends forget to

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Check, Lock, Mail, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { FREE_THEMES, MAX_MESSAGE_LENGTH, STICKERS, WRAPS } from "@/lib/constants";
+import { ALL_THEMES, MAX_MESSAGE_LENGTH, STICKERS, WRAPS } from "@/lib/constants";
 
 interface PublicDoor {
   dayNumber: number;
@@ -18,8 +18,17 @@ interface PublicDoor {
   ownMessage: { id: string; body: string; createdAt: string } | null;
 }
 
+interface WallContributor {
+  id: string;
+  senderDisplayName: string;
+  sticker: string;
+  createdAt: string;
+  ownBody: string | null;
+}
+
 interface CalendarData {
   code: string;
+  scene: string;
   ownerName: string;
   theme: string;
   mode: number;
@@ -30,6 +39,7 @@ interface CalendarData {
   visitorUsedCount: number;
   visitorLimit: number;
   doors: PublicDoor[];
+  wallContributors?: WallContributor[];
 }
 
 const DOOR_COLORS = [
@@ -223,30 +233,57 @@ export function FriendCalendarClient({ code }: { code: string }) {
     );
   }
 
-  const themeObj = FREE_THEMES.find((t) => t.id === data.theme) || FREE_THEMES[0];
+  const themeObj = ALL_THEMES.find((t) => t.id === data.theme) || ALL_THEMES[0];
+  const isBirthday = data.scene === "birthday_wall" || data.scene === "birthday_countdown";
+  const isBirthdayWall = data.scene === "birthday_wall";
+  const textPrimary = isBirthday ? "text-[#75435E]" : "text-[#FFF9ED]";
+  const textSub = isBirthday ? "text-[#75435E]/80" : "text-[#FFF9ED]/85";
 
   return (
-    <div style={{ background: themeObj.heroBg }} className="min-h-[80vh] py-10 text-[#FFF9ED]">
+    <div style={{ background: themeObj.heroBg }} className={`min-h-[80vh] py-10 ${textPrimary}`}>
       <div className="site-container">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#FFF9ED]/15 pb-6 sm:flex-row sm:items-end">
+        <div
+          className={`flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end ${
+            isBirthday ? "border-[#EBD5DF]" : "border-[#FFF9ED]/15"
+          }`}
+        >
           <div>
-            <p className="text-xs font-bold tracking-wider text-[#F2D58B] uppercase">
-              Friend Contribution Page · Zero Signup
+            <p
+              className={`text-xs font-bold tracking-wider uppercase ${
+                isBirthday ? "text-[#C9547D]" : "text-[#F2D58B]"
+              }`}
+            >
+              {isBirthdayWall
+                ? "Birthday Wish Wall · Zero Signup"
+                : isBirthday
+                ? "Birthday Countdown · Zero Signup"
+                : "Friend Contribution Page · Zero Signup"}
             </p>
-            <h1 className="font-display mt-1 text-3xl font-bold text-[#FFF9ED] sm:text-4xl">
-              {data.ownerName}&apos;s Advent Calendar
+            <h1 className={`font-display mt-1 text-3xl font-bold sm:text-4xl ${textPrimary}`}>
+              {isBirthday
+                ? `${data.ownerName}'s Birthday Surprise`
+                : `${data.ownerName}'s Advent Calendar`}
             </h1>
-            <p className="mt-1.5 text-sm text-[#FFF9ED]/85">
-              Pick an empty door to tuck in a secret note. Doors unlock one morning at a time in{" "}
-              <strong>{data.timezone}</strong>.
+            <p className={`mt-1.5 text-sm ${textSub}`}>
+              {isBirthdayWall
+                ? `Leave a secret birthday wish for ${data.ownerName}. All wishes stay sealed until ${data.startDate} (${data.timezone}).`
+                : `Pick an empty door to tuck in a secret note. Doors unlock one morning at a time in ${data.timezone}.`}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#F2D58B]/30 bg-[#0F1A38]/55 px-4 py-3 text-xs">
-            <div className="font-bold text-[#F2D58B]">
-              {data.filledCount} / {data.totalDoors} doors filled
+          <div
+            className={`rounded-2xl border px-4 py-3 text-xs ${
+              isBirthday
+                ? "border-[#EBD5DF] bg-white/85 text-[#75435E]"
+                : "border-[#F2D58B]/30 bg-[#0F1A38]/55 text-[#FFF9ED]"
+            }`}
+          >
+            <div className={`font-bold ${isBirthday ? "text-[#C9547D]" : "text-[#F2D58B]"}`}>
+              {isBirthdayWall
+                ? `${data.filledCount} birthday wishes collected`
+                : `${data.filledCount} / ${data.totalDoors} doors filled`}
             </div>
-            <div className="mt-0.5 text-[#FFF9ED]/80">
-              Your free doors used: {data.visitorUsedCount} / {data.visitorLimit}
+            <div className="mt-0.5 opacity-85">
+              Your free notes used: {data.visitorUsedCount} / {data.visitorLimit}
             </div>
           </div>
         </div>
@@ -261,45 +298,134 @@ export function FriendCalendarClient({ code }: { code: string }) {
           </div>
         )}
 
-        <div
-          className={
-            data.mode === 24
-              ? "mt-7 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6"
-              : "mt-7 grid grid-cols-3 gap-3.5 sm:grid-cols-4"
-          }
-        >
-          {data.doors.map((door, idx) => {
-            const isLast = door.dayNumber === data.mode;
-            const bgClass = door.filled
-              ? "bg-[#263D70]"
-              : isLast
-              ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45]"
-              : DOOR_COLORS[idx % DOOR_COLORS.length];
+        {isBirthdayWall ? (
+          <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.2fr]">
+            <div className="rounded-[22px] border border-[#EBD5DF] bg-[#FFF9ED] p-6 text-[#443B36] shadow-lg">
+              <h2 className="font-display text-2xl font-bold text-[#75435E]">
+                Write a Birthday Wish for {data.ownerName}
+              </h2>
+              <p className="mt-1 text-sm text-[#4B5563]">
+                Your wish stays sealed until {data.startDate}.
+              </p>
+              {data.visitorUsedCount >= data.visitorLimit ? (
+                <p className="mt-4 rounded-xl bg-[#FFF3D9] p-3 text-sm text-[#A96B16]">
+                  You&apos;ve reached the {data.visitorLimit} free wishes limit for this page.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalError(null);
+                    setSelectedDoor(
+                      data.doors[0]
+                        ? { ...data.doors[0], filled: false, ownMessage: null }
+                        : {
+                            dayNumber: 1,
+                            unlockDate: data.startDate,
+                            unlocked: false,
+                            filled: false,
+                            opened: false,
+                            senderDisplayName: null,
+                            sticker: null,
+                            wrapType: null,
+                            ownMessage: null,
+                          }
+                    );
+                  }}
+                  className="mt-5 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#F4B6C8] bg-gradient-to-b from-[#EC91AD] to-[#C9547D] px-6 py-3 text-base font-bold text-white shadow-md"
+                >
+                  <Mail className="h-4 w-4" />
+                  Add My Birthday Wish
+                </button>
+              )}
+            </div>
 
-            return (
-              <button
-                key={door.dayNumber}
-                type="button"
-                onClick={() => {
-                  setModalError(null);
-                  setSelectedDoor(door);
-                }}
-                className={`gift-door-tile ${bgClass} flex aspect-square cursor-pointer flex-col items-center justify-center p-2 text-center`}
-              >
-                <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/60 bg-[#17264D]/85 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
-                  {door.dayNumber}
-                </span>
-                <span className="relative z-10 mt-1.5 rounded bg-[#17264D]/85 px-2 py-0.5 text-[10px] font-bold text-[#FFF9ED]">
-                  {door.filled
-                    ? door.ownMessage
-                      ? "Your Note"
-                      : door.senderDisplayName || "Filled"
-                    : "Open Slot"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+            <div className="space-y-3">
+              <h2 className="font-display text-xl font-bold text-[#75435E]">
+                Sealed Wishes ({data.wallContributors?.length || 0})
+              </h2>
+              {!data.wallContributors?.length ? (
+                <div className="rounded-2xl border border-[#EBD5DF] bg-white/80 p-6 text-sm text-[#4B5563]">
+                  Be the first friend to leave a secret birthday wish for {data.ownerName}!
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {data.wallContributors.map((w) => {
+                    const st = STICKERS.find((s) => s.id === w.sticker) || STICKERS[0];
+                    return (
+                      <div
+                        key={w.id}
+                        className="rounded-2xl border border-[#EBD5DF] bg-white p-4 text-[#443B36]"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <img src={st.src} alt="" width={28} height={28} />
+                          <strong className="text-sm text-[#263044]">{w.senderDisplayName}</strong>
+                        </div>
+                        {w.ownBody ? (
+                          <div className="mt-2">
+                            <p className="text-sm text-[#4B5563]">{w.ownBody}</p>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteOwn(w.id)}
+                              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#B4233C] underline"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete my wish
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="mt-2 flex items-center gap-1.5 text-xs text-[#85818A]">
+                            <Lock className="h-3.5 w-3.5" /> Sealed until {data.startDate}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div
+            className={
+              data.mode === 24
+                ? "mt-7 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6"
+                : "mt-7 grid grid-cols-3 gap-3.5 sm:grid-cols-4"
+            }
+          >
+            {data.doors.map((door, idx) => {
+              const isLast = door.dayNumber === data.mode;
+              const bgClass = door.filled
+                ? "bg-[#263D70]"
+                : isLast
+                ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45]"
+                : DOOR_COLORS[idx % DOOR_COLORS.length];
+
+              return (
+                <button
+                  key={door.dayNumber}
+                  type="button"
+                  onClick={() => {
+                    setModalError(null);
+                    setSelectedDoor(door);
+                  }}
+                  className={`gift-door-tile ${bgClass} flex aspect-square cursor-pointer flex-col items-center justify-center p-2 text-center`}
+                >
+                  <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/60 bg-[#17264D]/85 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
+                    {door.dayNumber}
+                  </span>
+                  <span className="relative z-10 mt-1.5 rounded bg-[#17264D]/85 px-2 py-0.5 text-[10px] font-bold text-[#FFF9ED]">
+                    {door.filled
+                      ? door.ownMessage
+                        ? "Your Note"
+                        : door.senderDisplayName || "Filled"
+                      : "Open Slot"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="mt-10 rounded-[20px] border border-[#F2D58B]/30 bg-[#0F1A38]/55 p-6 text-center">
           <p className="font-display text-xl font-bold text-[#FFF9ED]">

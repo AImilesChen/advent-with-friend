@@ -49,15 +49,15 @@ export async function POST(
     const db = await getDb();
 
     const event = await db
-      .prepare(`SELECT id, mode, deleted_at FROM events WHERE code = ?`)
+      .prepare(`SELECT id, scene, mode, deleted_at FROM events WHERE code = ?`)
       .bind(code)
-      .first<{ id: string; mode: number; deleted_at: string | null }>();
+      .first<{ id: string; scene: string; mode: number; deleted_at: string | null }>();
 
     if (!event || event.deleted_at) {
-      return Response.json({ error: "Calendar not found." }, { status: 404 });
+      return Response.json({ error: "Surprise page not found." }, { status: 404 });
     }
 
-    const dayNumber = Number(payload.dayNumber);
+    const dayNumber = event.scene === "birthday_wall" ? 1 : Number(payload.dayNumber);
     if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > event.mode) {
       return Response.json({ error: "Please pick a valid door." }, { status: 400 });
     }
@@ -81,19 +81,21 @@ export async function POST(
       return Response.json({ error: "Door not found." }, { status: 404 });
     }
 
-    // Prevent overwriting an already filled door (PRD 4.4)
-    const existing = await db
-      .prepare(
-        `SELECT id FROM messages WHERE event_id = ? AND day_number = ? AND deleted_at IS NULL`
-      )
-      .bind(event.id, dayNumber)
-      .first<{ id: string }>();
+    // Prevent overwriting an already filled door on calendar/countdown scenes (Birthday Wish Wall allows multiple wishes)
+    if (event.scene !== "birthday_wall") {
+      const existing = await db
+        .prepare(
+          `SELECT id FROM messages WHERE event_id = ? AND day_number = ? AND deleted_at IS NULL`
+        )
+        .bind(event.id, dayNumber)
+        .first<{ id: string }>();
 
-    if (existing) {
-      return Response.json(
-        { error: "This door has already been filled. Pick another open door." },
-        { status: 409 }
-      );
+      if (existing) {
+        return Response.json(
+          { error: "This door has already been filled. Pick another open door." },
+          { status: 409 }
+        );
+      }
     }
 
     // Enforce max 3 free doors per visitor per calendar (PRD 4.4)

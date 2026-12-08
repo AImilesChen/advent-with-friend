@@ -5,6 +5,7 @@ import { isDoorUnlocked, sha256Hex } from "@/lib/security";
 interface EventRow {
   id: string;
   code: string;
+  scene: string;
   owner_name: string;
   theme: string;
   mode: number;
@@ -42,14 +43,14 @@ export async function GET(
 
     const event = await db
       .prepare(
-        `SELECT id, code, owner_name, theme, mode, start_date, timezone, deleted_at
+        `SELECT id, code, scene, owner_name, theme, mode, start_date, timezone, deleted_at
          FROM events WHERE code = ?`
       )
       .bind(code)
       .first<EventRow>();
 
     if (!event || event.deleted_at) {
-      return Response.json({ error: "Calendar not found." }, { status: 404 });
+      return Response.json({ error: "Surprise page not found." }, { status: 404 });
     }
 
     const visitorToken = request.headers.get("x-visitor-token")?.trim() || "";
@@ -66,7 +67,7 @@ export async function GET(
     const msgsRes = await db
       .prepare(
         `SELECT id, day_number, sender_name, is_anonymous, body, sticker, wrap_type, visitor_token_hash, created_at
-         FROM messages WHERE event_id = ? AND deleted_at IS NULL`
+         FROM messages WHERE event_id = ? AND deleted_at IS NULL ORDER BY created_at DESC`
       )
       .bind(event.id)
       .all<MessageRow>();
@@ -75,7 +76,7 @@ export async function GET(
     let visitorUsedCount = 0;
 
     for (const m of msgsRes.results) {
-      msgByDay.set(m.day_number, m);
+      if (!msgByDay.has(m.day_number)) msgByDay.set(m.day_number, m);
       if (visitorHash && m.visitor_token_hash === visitorHash) {
         visitorUsedCount++;
       }
@@ -95,13 +96,28 @@ export async function GET(
         senderDisplayName: msg ? (msg.is_anonymous ? "Anonymous" : msg.sender_name) : null,
         sticker: msg?.sticker || null,
         wrapType: msg?.wrap_type || null,
-        // Privacy rule (PRD 4.5): NEVER expose other friends' messages to visitors
         ownMessage: isMine && msg ? { id: msg.id, body: msg.body, createdAt: msg.created_at } : null,
       };
     });
 
+    // For Birthday Wish Wall: return anonymized list of contributors + own messages only (never leak other friends' wishes!)
+    const wallContributors =
+      event.scene === "birthday_wall"
+        ? msgsRes.results.map((m) => {
+            const isMine = Boolean(visitorHash && m.visitor_token_hash === visitorHash);
+            return {
+              id: m.id,
+              senderDisplayName: m.is_anonymous ? "Anonymous" : m.sender_name,
+              sticker: m.sticker,
+              createdAt: m.created_at,
+              ownBody: isMine ? m.body : null,
+            };
+          })
+        : [];
+
     return Response.json({
       code: event.code,
+      scene: event.scene,
       ownerName: event.owner_name,
       theme: event.theme,
       mode: event.mode,
@@ -112,9 +128,10 @@ export async function GET(
       visitorUsedCount,
       visitorLimit: FREE_DOORS_PER_VISITOR,
       doors,
+      wallContributors,
     });
   } catch (err) {
-    console.error("Get public calendar failed:", err);
-    return Response.json({ error: "Could not load calendar." }, { status: 500 });
+    console.error("Get public event failed:", err);
+    return Response.json({ error: "Could not load surprise page." }, { status: 500 });
   }
 }

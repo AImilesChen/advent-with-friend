@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { Check, Copy, Gift, Lock, MailOpen, Share2, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { BirthdayCake2D } from "@/components/BirthdayCake2D";
 import { trackEvent } from "@/lib/analytics";
-import { FREE_THEMES, STICKERS } from "@/lib/constants";
+import { ALL_THEMES, STICKERS } from "@/lib/constants";
 
 interface ManagedDoor {
   dayNumber: number;
@@ -25,8 +26,19 @@ interface ManagedDoor {
   } | null;
 }
 
+interface WallWish {
+  id: string;
+  senderDisplayName: string;
+  sticker: string;
+  createdAt: string;
+  body: string | null;
+  isAnonymous: boolean;
+  replyEventCode: string | null;
+}
+
 interface ManageData {
   code: string;
+  scene: string;
   ownerName: string;
   theme: string;
   mode: number;
@@ -34,6 +46,8 @@ interface ManageData {
   timezone: string;
   todayInTz: string;
   hasPin: boolean;
+  wallUnlocked?: boolean;
+  wallWishes?: WallWish[];
   progress: {
     totalDoors: number;
     filledCount: number;
@@ -70,6 +84,7 @@ export function ManageCalendarClient({ token }: { token: string }) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [deletedEvent, setDeletedEvent] = useState(false);
+  const [candlesBlown, setCandlesBlown] = useState(false);
 
   const loadDashboard = useCallback(
     async (pinValue: string) => {
@@ -296,39 +311,57 @@ export function ManageCalendarClient({ token }: { token: string }) {
     );
   }
 
-  const themeObj = FREE_THEMES.find((t) => t.id === data.theme) || FREE_THEMES[0];
+  const themeObj = ALL_THEMES.find((t) => t.id === data.theme) || ALL_THEMES[0];
+  const isBirthday = data.scene === "birthday_wall" || data.scene === "birthday_countdown";
+  const isBirthdayWall = data.scene === "birthday_wall";
   const firstReadyDoor = data.doors.find((d) => d.unlocked && d.filled && !d.opened);
   const shareUrl =
     typeof window !== "undefined" ? `${window.location.origin}/s/${data.code}` : `/s/${data.code}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Fill a secret door in ${data.ownerName}'s Christmas Advent Calendar: ${shareUrl}`
+    isBirthday
+      ? `Leave a secret birthday wish for ${data.ownerName}: ${shareUrl}`
+      : `Fill a secret door in ${data.ownerName}'s Christmas Advent Calendar: ${shareUrl}`
   )}`;
 
   const stickerObj =
     STICKERS.find((s) => s.id === selectedDoor?.sticker) || STICKERS[0];
 
   return (
-    <div style={{ background: themeObj.heroBg }} className="min-h-[85vh] py-10 text-[#FFF9ED]">
+    <div
+      style={{ background: themeObj.heroBg }}
+      className={`min-h-[85vh] py-10 ${isBirthday ? "text-[#75435E]" : "text-[#FFF9ED]"}`}
+    >
       <div className="site-container">
         {/* Progress Center (PRD 26.14) */}
         <div className="rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-6 text-[#443B36] shadow-2xl">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div>
               <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">
-                Organizer Progress Center · Private
+                {isBirthday ? "Birthday Reveal & Manager Center · Private" : "Organizer Progress Center · Private"}
               </p>
               <h1 className="font-display mt-1 text-2xl font-bold text-[#263044] sm:text-3xl">
-                {data.ownerName}&apos;s Advent Calendar
+                {isBirthday
+                  ? `${data.ownerName}'s Birthday Surprise`
+                  : `${data.ownerName}'s Advent Calendar`}
               </h1>
               <p className="mt-1 text-sm text-[#4B5563]">
-                <strong>
-                  {data.progress.filledCount} / {data.progress.totalDoors} letters received
-                </strong>{" "}
-                · {data.progress.emptyCount} open doors left · Timezone: {data.timezone}
+                {isBirthdayWall ? (
+                  <>
+                    <strong>{data.progress.filledCount} birthday wishes received</strong> · Reveal
+                    date: {data.startDate} ({data.timezone})
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {data.progress.filledCount} / {data.progress.totalDoors} letters received
+                    </strong>{" "}
+                    · {data.progress.emptyCount} open doors left · Timezone: {data.timezone}
+                  </>
+                )}
               </p>
             </div>
 
-            {firstReadyDoor ? (
+            {!isBirthdayWall && firstReadyDoor ? (
               <button
                 type="button"
                 onClick={() => openDoor(firstReadyDoor)}
@@ -345,15 +378,16 @@ export function ManageCalendarClient({ token }: { token: string }) {
             )}
           </div>
 
-          {/* Progress Bar */}
-          <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#F4EBDD]">
-            <div
-              className="h-full rounded-full bg-[#237A57] transition-all"
-              style={{
-                width: `${Math.round((data.progress.filledCount / data.progress.totalDoors) * 100)}%`,
-              }}
-            />
-          </div>
+          {!isBirthdayWall && (
+            <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#F4EBDD]">
+              <div
+                className="h-full rounded-full bg-[#237A57] transition-all"
+                style={{
+                  width: `${Math.round((data.progress.filledCount / data.progress.totalDoors) * 100)}%`,
+                }}
+              />
+            </div>
+          )}
 
           {/* Share Controls */}
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E5D6BB] pt-4">
@@ -394,51 +428,137 @@ export function ManageCalendarClient({ token }: { token: string }) {
           </div>
         )}
 
-        {/* Doors Grid */}
-        <div
-          className={
-            data.mode === 24
-              ? "mt-7 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6"
-              : "mt-7 grid grid-cols-3 gap-3.5 sm:grid-cols-4"
-          }
-        >
-          {data.doors.map((door, idx) => {
-            const isReady = door.unlocked && door.filled && !door.opened;
-            const bgClass = door.opened
-              ? "bg-[#237A57]"
-              : isReady
-              ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45] ring-2 ring-[#F2D58B]"
-              : DOOR_COLORS[idx % DOOR_COLORS.length];
+        {isBirthdayWall ? (
+          <div className="mt-7 space-y-6">
+            <BirthdayCake2D
+              recipientName={data.ownerName}
+              interactive={Boolean(data.wallUnlocked)}
+              onAllBlownOut={() => setCandlesBlown(true)}
+            />
 
-            return (
-              <button
-                key={door.dayNumber}
-                type="button"
-                onClick={() => openDoor(door)}
-                className={`gift-door-tile ${bgClass} flex aspect-square cursor-pointer flex-col items-center justify-center p-2 text-center`}
-              >
-                <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/60 bg-[#17264D]/85 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
-                  {door.dayNumber}
-                </span>
-                <span className="relative z-10 mt-1.5 inline-flex items-center gap-1 rounded bg-[#17264D]/85 px-2 py-0.5 text-[10px] font-bold text-[#FFF9ED]">
-                  {door.opened ? (
-                    "Opened"
-                  ) : isReady ? (
-                    <>
-                      <Gift className="h-3 w-3 text-[#F2D58B]" /> Ready!
-                    </>
-                  ) : door.filled ? (
-                    <>
-                      <Lock className="h-3 w-3" /> {door.unlockDate.slice(5)}
-                    </>
-                  ) : (
-                    "Empty"
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+            {!data.wallUnlocked ? (
+              <div className="rounded-[22px] border border-[#EBD5DF] bg-white p-6 text-center text-[#443B36]">
+                <Lock className="mx-auto h-7 w-7 text-[#C9547D]" />
+                <h2 className="font-display mt-2 text-2xl font-bold text-[#75435E]">
+                  Wishes Unlock on {data.startDate}
+                </h2>
+                <p className="mt-1 text-sm text-[#4B5563]">
+                  {data.progress.filledCount} friends have sealed their wishes so far. No peeking
+                  before midnight ({data.timezone})!
+                </p>
+              </div>
+            ) : !candlesBlown ? (
+              <div className="rounded-[22px] border border-[#EBD5DF] bg-white p-5 text-center text-[#443B36]">
+                <p className="text-sm font-semibold text-[#75435E]">
+                  Blow out all 5 candles above to reveal {data.progress.filledCount} birthday
+                  wishes!
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCandlesBlown(true)}
+                  className="mt-2 text-xs font-semibold text-[#C9547D] underline"
+                >
+                  Skip cake animation &amp; show wishes
+                </button>
+              </div>
+            ) : (
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#75435E]">
+                  Birthday Wishes for {data.ownerName} ({data.wallWishes?.length || 0})
+                </h2>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {(data.wallWishes || []).map((w) => {
+                    const st = STICKERS.find((s) => s.id === w.sticker) || STICKERS[0];
+                    return (
+                      <article
+                        key={w.id}
+                        className="flex flex-col justify-between rounded-[20px] border border-[#EBD5DF] bg-white p-5 text-[#443B36] shadow-sm"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2.5">
+                            <img src={st.src} alt="" width={32} height={32} />
+                            <strong className="font-display text-base text-[#263044]">
+                              {w.senderDisplayName}
+                            </strong>
+                          </div>
+                          <p className="font-hand mt-3 whitespace-pre-wrap text-2xl leading-relaxed text-[#263044]">
+                            {w.body}
+                          </p>
+                        </div>
+                        <div className="mt-4 flex items-center justify-between border-t border-[#EBD5DF] pt-3">
+                          {w.replyEventCode && !w.isAnonymous ? (
+                            <Link
+                              href={`/s/${w.replyEventCode}`}
+                              className="text-xs font-bold text-[#C9547D] underline"
+                            >
+                              Reply to {w.senderDisplayName}
+                            </Link>
+                          ) : (
+                            <span className="text-[11px] text-[#85818A]">
+                              {w.isAnonymous ? "Anonymous" : "Birthday wish"}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMessage(w.id)}
+                            className="text-xs font-semibold text-[#B4233C] hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div
+            className={
+              data.mode === 24
+                ? "mt-7 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6"
+                : "mt-7 grid grid-cols-3 gap-3.5 sm:grid-cols-4"
+            }
+          >
+            {data.doors.map((door, idx) => {
+              const isReady = door.unlocked && door.filled && !door.opened;
+              const bgClass = door.opened
+                ? "bg-[#237A57]"
+                : isReady
+                ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45] ring-2 ring-[#F2D58B]"
+                : DOOR_COLORS[idx % DOOR_COLORS.length];
+
+              return (
+                <button
+                  key={door.dayNumber}
+                  type="button"
+                  onClick={() => openDoor(door)}
+                  className={`gift-door-tile ${bgClass} flex aspect-square cursor-pointer flex-col items-center justify-center p-2 text-center`}
+                >
+                  <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/60 bg-[#17264D]/85 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
+                    {door.dayNumber}
+                  </span>
+                  <span className="relative z-10 mt-1.5 inline-flex items-center gap-1 rounded bg-[#17264D]/85 px-2 py-0.5 text-[10px] font-bold text-[#FFF9ED]">
+                    {door.opened ? (
+                      "Opened"
+                    ) : isReady ? (
+                      <>
+                        <Gift className="h-3 w-3 text-[#F2D58B]" /> Ready!
+                      </>
+                    ) : door.filled ? (
+                      <>
+                        <Lock className="h-3 w-3" /> {door.unlockDate.slice(5)}
+                      </>
+                    ) : (
+                      "Empty"
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Organizer Danger Zone */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#FFF9ED]/20 bg-[#0F1A38]/55 p-4 text-xs text-[#FFF9ED]/80">

@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getTodayInTimezone, isDoorUnlocked, sha256Hex } from "@/lib/security";
+import { awardFreeStars } from "@/lib/stars";
 
 interface CredEventRow {
   id: string;
@@ -154,6 +155,15 @@ export async function GET(
           }))
         : [];
 
+    const goldenRow = await db
+      .prepare(
+        `SELECT id FROM product_entitlements
+         WHERE event_id = ? AND product_id = 'upgrade_golden_calendar' AND entitlement_status = 'active'
+         LIMIT 1`
+      )
+      .bind(row.code)
+      .first<{ id: string }>();
+
     return Response.json({
       code: row.code,
       scene: row.scene,
@@ -164,6 +174,7 @@ export async function GET(
       timezone: row.timezone,
       todayInTz,
       hasPin: Boolean(row.pin_hash),
+      isGolden: Boolean(goldenRow),
       wallUnlocked,
       wallWishes,
       progress: {
@@ -222,13 +233,20 @@ export async function POST(
         );
       }
 
+      let starsAwarded = 0;
       if (!door.opened_at) {
         await db
           .prepare(`UPDATE doors SET opened_at = datetime('now') WHERE id = ?`)
           .bind(door.id)
           .run();
+        const visitorTok = request.headers.get("x-visitor-token")?.trim();
+        if (visitorTok && visitorTok.length >= 8) {
+          const vh = await sha256Hex(`visitor:${visitorTok}`);
+          const rew = await awardFreeStars(db, vh, 1);
+          starsAwarded = rew.awarded;
+        }
       }
-      return Response.json({ ok: true, dayNumber });
+      return Response.json({ ok: true, dayNumber, starsAwarded });
     }
 
     if (body.action === "delete_message" && body.messageId) {

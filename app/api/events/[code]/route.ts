@@ -1,6 +1,7 @@
 import { FREE_DOORS_PER_VISITOR } from "@/lib/constants";
 import { getDb } from "@/lib/db";
 import { isDoorUnlocked, sha256Hex } from "@/lib/security";
+import { getVisitorFreeStars } from "@/lib/stars";
 
 interface EventRow {
   id: string;
@@ -115,6 +116,17 @@ export async function GET(
           })
         : [];
 
+    const goldenRow = await db
+      .prepare(
+        `SELECT id FROM product_entitlements
+         WHERE event_id = ? AND product_id = 'upgrade_golden_calendar' AND entitlement_status = 'active'
+         LIMIT 1`
+      )
+      .bind(event.code)
+      .first<{ id: string }>();
+
+    const freeStarsBalance = await getVisitorFreeStars(db, visitorHash);
+
     return Response.json({
       code: event.code,
       scene: event.scene,
@@ -123,6 +135,8 @@ export async function GET(
       mode: event.mode,
       startDate: event.start_date,
       timezone: event.timezone,
+      isGolden: Boolean(goldenRow),
+      freeStarsBalance,
       filledCount: msgsRes.results.length,
       totalDoors: event.mode,
       visitorUsedCount,

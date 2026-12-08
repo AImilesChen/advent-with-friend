@@ -6,6 +6,9 @@ export type ThemeId =
   | "snowy"
   | "gingerbread"
   | "candy"
+  | "aurora_night"
+  | "royal_palace"
+  | "golden_christmas"
   | "birthday_dream"
   | "champagne_glow"
   | "lavender_party";
@@ -69,19 +72,57 @@ export const BIRTHDAY_THEMES: ThemeMeta[] = [
   },
 ];
 
-export const ALL_THEMES: ThemeMeta[] = [...FREE_THEMES, ...BIRTHDAY_THEMES];
+export const PREMIUM_THEMES: ThemeMeta[] = [
+  {
+    id: "aurora_night",
+    name: "Aurora Night",
+    badge: "$4.99 / 20★",
+    swatch: "linear-gradient(135deg, #10203F, #267456, #9664A1)",
+    heroBg: "linear-gradient(180deg, #0E1B36 0%, #173F42 60%, #3E2A58 100%)",
+    isPremium: true,
+  },
+  {
+    id: "royal_palace",
+    name: "Royal Palace",
+    badge: "$4.99 / 20★",
+    swatch: "linear-gradient(135deg, #2B173D, #702C43, #D8A746)",
+    heroBg: "linear-gradient(180deg, #241333 0%, #4E1F3A 68%, #6B2A48 100%)",
+    isPremium: true,
+  },
+  {
+    id: "golden_christmas",
+    name: "Golden Christmas",
+    badge: "$4.99 / 20★",
+    swatch: "linear-gradient(135deg, #3D2B14, #B58B45, #F2D58B)",
+    heroBg: "linear-gradient(180deg, #2B1E0E 0%, #4E3617 68%, #6D4C1E 100%)",
+    isPremium: true,
+  },
+];
+
+export const ALL_THEMES: ThemeMeta[] = [...FREE_THEMES, ...PREMIUM_THEMES, ...BIRTHDAY_THEMES];
 
 export const STICKERS = [
   { id: "heart", label: "Heart", src: "/assets/sticker-heart.svg" },
   { id: "star", label: "Star", src: "/assets/sticker-star.svg" },
   { id: "snowflake", label: "Snowflake", src: "/assets/sticker-snowflake.svg" },
+  { id: "bell", label: "Bell", src: "/assets/sticker-bell.svg" },
+  { id: "tree", label: "Tree", src: "/assets/sticker-tree.svg" },
+  { id: "cocoa", label: "Cocoa", src: "/assets/sticker-cocoa.svg" },
+  { id: "candy", label: "Candy", src: "/assets/sticker-candy.svg" },
+  { id: "gift", label: "Gift", src: "/assets/sticker-gift.svg" },
+] as const;
+
+export const QUICK_NOTE_PROMPTS = [
+  "Thank you for always being there for me this year—",
+  "My favorite memory with you is ",
+  "Wishing you the coziest holiday filled with ",
 ] as const;
 
 export const WRAPS = [
-  { id: "classic", label: "Classic", stars: 0, badge: "Free", desc: "Warm festive paper envelope" },
-  { id: "gold_foil", label: "Gold Foil", stars: 5, badge: "5 Stars (Phase 2)", desc: "Shimmering gold foil seal" },
-  { id: "frosted", label: "Frosted", stars: 8, badge: "8 Stars (Phase 2)", desc: "Icy winter frost trim" },
-  { id: "northern_lights", label: "Northern Lights", stars: 12, badge: "12 Stars (Phase 2)", desc: "Aurora shimmer wrap" },
+  { id: "classic", label: "Classic", stars: 0, badge: "Free", desc: "Festive red & gold paper wrap" },
+  { id: "gold_foil", label: "Gold Foil", stars: 5, badge: "5 Stars", desc: "Shimmering metallic gold foil & velvet bow" },
+  { id: "frosted", label: "Frosted", stars: 8, badge: "8 Stars", desc: "Icy winter frost & silver shimmer" },
+  { id: "northern_lights", label: "Northern Lights", stars: 12, badge: "12 Stars", desc: "Midnight aurora glow & starry seal" },
 ] as const;
 
 export const FREE_DOORS_PER_VISITOR = 3;

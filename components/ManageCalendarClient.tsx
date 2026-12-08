@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Copy, Gift, Lock, MailOpen, Share2, Trash2, X } from "lucide-react";
+import { CalendarPlus, Check, Copy, Gift, Lock, MailOpen, Share2, Sparkles, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BirthdayCake2D } from "@/components/BirthdayCake2D";
+import { GiftBoxVisual } from "@/components/GiftBoxVisual";
 import { trackEvent } from "@/lib/analytics";
-import { ALL_THEMES, STICKERS } from "@/lib/constants";
+import { ALL_THEMES, STICKERS, WRAPS } from "@/lib/constants";
 
 interface ManagedDoor {
   dayNumber: number;
@@ -46,6 +47,7 @@ interface ManageData {
   timezone: string;
   todayInTz: string;
   hasPin: boolean;
+  isGolden?: boolean;
   wallUnlocked?: boolean;
   wallWishes?: WallWish[];
   progress: {
@@ -86,6 +88,31 @@ export function ManageCalendarClient({ token }: { token: string }) {
   const [deletedEvent, setDeletedEvent] = useState(false);
   const [candlesBlown, setCandlesBlown] = useState(false);
   const [upgradingGold, setUpgradingGold] = useState(false);
+  const [lastStarsEarned, setLastStarsEarned] = useState(0);
+
+  const downloadIcsReminder = () => {
+    if (!data) return;
+    const startCompact = data.startDate.replace(/-/g, "");
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Advent With Friends//Daily Reminder//EN",
+      "BEGIN:VEVENT",
+      `DTSTART:${startCompact}T090000`,
+      `RRULE:FREQ=DAILY;COUNT=${data.mode}`,
+      `SUMMARY:Open today's door on ${data.ownerName}'s Advent Calendar`,
+      `DESCRIPTION:Your daily secret note is ready to open at ${window.location.href}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `advent-reminder-${data.code}.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const startGoldenUpgrade = async () => {
     if (!data) return;
@@ -194,16 +221,26 @@ export function ManageCalendarClient({ token }: { token: string }) {
       try {
         const headers: Record<string, string> = { "Content-Type": "application/json" };
         if (activePin) headers["x-organizer-pin"] = activePin;
-        await fetch(`/api/manage/${encodeURIComponent(token)}`, {
+        try {
+          const vt = window.localStorage.getItem("awf_visitor_token_v1");
+          if (vt) headers["x-visitor-token"] = vt;
+        } catch {
+          // Ignore
+        }
+        const openRes = await fetch(`/api/manage/${encodeURIComponent(token)}`, {
           method: "POST",
           headers,
           body: JSON.stringify({ action: "open", dayNumber: door.dayNumber }),
         });
+        const openJson = (await openRes.json()) as { starsAwarded?: number };
+        setLastStarsEarned(openJson.starsAwarded || 0);
         trackEvent("door_opened", { day: door.dayNumber });
         await loadDashboard(activePin);
       } catch {
         // Non-blocking
       }
+    } else {
+      setLastStarsEarned(0);
     }
   };
 
@@ -445,17 +482,14 @@ export function ManageCalendarClient({ token }: { token: string }) {
             <Link href={`/s/${data.code}`} className="btn-secondary !min-h-10 !text-xs no-underline">
               Open Friend View
             </Link>
-            {!isBirthday && (
-              <button
-                type="button"
-                disabled={upgradingGold}
-                onClick={startGoldenUpgrade}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#D8A746] bg-[#FFF3D9] px-3.5 text-xs font-bold text-[#A96B16] transition hover:brightness-95"
-              >
-                <Gift className="h-3.5 w-3.5" />
-                {upgradingGold ? "Opening Stripe..." : "Upgrade to Golden Calendar ($7.99)"}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={downloadIcsReminder}
+              className="btn-secondary !min-h-10 !text-xs"
+            >
+              <CalendarPlus className="h-3.5 w-3.5" />
+              Daily Reminder (.ics)
+            </button>
           </div>
         </div>
 
@@ -565,6 +599,12 @@ export function ManageCalendarClient({ token }: { token: string }) {
               const isReady = door.unlocked && door.filled && !door.opened;
               const bgClass = door.opened
                 ? "bg-[#237A57]"
+                : data.isGolden || door.wrapType === "gold_foil"
+                ? "bg-gradient-to-br from-[#F6DF98] via-[#D8A746] to-[#B5822E] ring-2 ring-[#F2D58B]"
+                : door.wrapType === "frosted"
+                ? "bg-gradient-to-br from-[#EAF4FF] via-[#B8D4EE] to-[#7CA7CF] ring-2 ring-white/70"
+                : door.wrapType === "northern_lights"
+                ? "bg-gradient-to-br from-[#17264D] via-[#267456] to-[#9664A1] ring-2 ring-[#8CE8D0]"
                 : isReady
                 ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45] ring-2 ring-[#F2D58B]"
                 : DOOR_COLORS[idx % DOOR_COLORS.length];
@@ -597,6 +637,36 @@ export function ManageCalendarClient({ token }: { token: string }) {
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* Make Your Calendar Golden Upgrade Card (Competitor 09-gold-owner.png pattern) */}
+        {!isBirthday && !data.isGolden && (
+          <div className="mt-8 rounded-[22px] border-2 border-[#D8A746] bg-gradient-to-b from-[#FFFBF0] to-[#FFF2CF] p-6 text-center text-[#443B36] shadow-xl">
+            <div className="mx-auto flex max-w-[200px] items-center justify-center gap-3">
+              <GiftBoxVisual wrap="gold_foil" dayLabel="1" size="sm" />
+              <GiftBoxVisual wrap="gold_foil" dayLabel="2" size="md" />
+              <GiftBoxVisual wrap="gold_foil" dayLabel="3" size="sm" />
+            </div>
+            <h2 className="font-display mt-4 inline-flex items-center gap-1.5 text-2xl font-bold text-[#263044]">
+              <Sparkles className="h-5 w-5 text-[#D8A746]" />
+              Make your calendar golden
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-[#4B5563]">
+              Every door turns to shimmering gold foil, and every morning opens with a golden reveal.
+              All your friends see it too.
+            </p>
+            <button
+              type="button"
+              disabled={upgradingGold}
+              onClick={startGoldenUpgrade}
+              className="btn-primary mt-4 !px-8"
+            >
+              {upgradingGold ? "Opening Stripe..." : "Make it golden · $7.99"}
+            </button>
+            <p className="mt-2 text-xs text-[#85818A]">
+              One-time Stripe payment · No account or subscription needed
+            </p>
           </div>
         )}
 
@@ -642,9 +712,16 @@ export function ManageCalendarClient({ token }: { token: string }) {
                   <div className="flex items-center gap-3">
                     <img src={stickerObj.src} alt={stickerObj.label} width={44} height={44} />
                     <div>
-                      <p className="text-xs font-bold tracking-wide text-[#B52D50] uppercase">
-                        Day {selectedDoor.dayNumber} · {selectedDoor.unlockDate}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs font-bold tracking-wide text-[#B52D50] uppercase">
+                          Day {selectedDoor.dayNumber} · {selectedDoor.unlockDate}
+                        </p>
+                        {lastStarsEarned > 0 && (
+                          <span className="rounded-full bg-[#EAF1FA] px-2 py-0.5 text-[11px] font-bold text-[#315D91]">
+                            +{lastStarsEarned} ★ earned
+                          </span>
+                        )}
+                      </div>
                       <h2 className="font-display text-2xl font-bold text-[#263044]">
                         From {selectedDoor.senderDisplayName}
                       </h2>
@@ -660,7 +737,23 @@ export function ManageCalendarClient({ token }: { token: string }) {
                   </button>
                 </div>
 
-                <div className="mt-5 rounded-2xl border border-[#E5D6BB] bg-white p-5">
+                <div
+                  className={`mt-5 rounded-2xl border-2 p-5 ${
+                    selectedDoor.wrapType === "gold_foil"
+                      ? "border-[#D8A746] bg-gradient-to-b from-[#FFFDF4] to-[#FFF4D6]"
+                      : selectedDoor.wrapType === "frosted"
+                      ? "border-[#84AFD4] bg-gradient-to-b from-[#F7FBFF] to-[#EAF3FC]"
+                      : selectedDoor.wrapType === "northern_lights"
+                      ? "border-[#9664A1] bg-gradient-to-b from-[#F9F5FC] to-[#EDF5F4]"
+                      : "border-[#E5D6BB] bg-white"
+                  }`}
+                >
+                  {selectedDoor.wrapType && selectedDoor.wrapType !== "classic" && (
+                    <p className="mb-2 text-xs font-bold tracking-wide text-[#A96B16] uppercase">
+                      ✨ Wrapped in{" "}
+                      {WRAPS.find((w) => w.id === selectedDoor.wrapType)?.label || selectedDoor.wrapType}
+                    </p>
+                  )}
                   <p className="font-hand whitespace-pre-wrap text-2xl leading-relaxed text-[#263044]">
                     {selectedDoor.message.body}
                   </p>

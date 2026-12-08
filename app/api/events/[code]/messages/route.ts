@@ -2,6 +2,7 @@ import { verifyBuyerSessionFromRequest, WRAP_COSTS } from "@/lib/commerce";
 import { FREE_DOORS_PER_VISITOR, MAX_MESSAGE_LENGTH, STICKERS } from "@/lib/constants";
 import { checkRateLimit, getDb } from "@/lib/db";
 import { getClientIp, sanitizePlainText, sha256Hex } from "@/lib/security";
+import { awardFreeStars, getVisitorFreeStars } from "@/lib/stars";
 
 const VALID_STICKERS = new Set<string>(STICKERS.map((s) => s.id));
 
@@ -123,48 +124,64 @@ export async function POST(
         : "classic";
     const starCost = WRAP_COSTS[requestedWrap] || 0;
 
-    // Atomic Stars deduction for paid wraps (Stage 07 guardrail: never race-condition balance)
+    // Atomic Stars deduction for paid wraps (supports paid buyer balance OR earned free Stars!)
     let buyerIdForRefund: string | null = null;
+    let deductedFromFree = false;
     if (starCost > 0) {
       const buyer = await verifyBuyerSessionFromRequest(request);
-      if (!buyer) {
+      let deducted = false;
+
+      if (buyer) {
+        const deduct = await db
+          .prepare(
+            `UPDATE point_accounts
+             SET balance = balance - ?, updated_at = datetime('now')
+             WHERE buyer_id = ? AND balance >= ?`
+          )
+          .bind(starCost, buyer.buyerId, starCost)
+          .run();
+        if (deduct.meta.changes) {
+          deducted = true;
+          buyerIdForRefund = buyer.buyerId;
+        }
+      }
+
+      if (!deducted) {
+        const freeDeduct = await db
+          .prepare(
+            `UPDATE visitor_star_accounts
+             SET balance = balance - ?, updated_at = datetime('now')
+             WHERE visitor_token_hash = ? AND balance >= ?`
+          )
+          .bind(starCost, visitorHash, starCost)
+          .run();
+        if (freeDeduct.meta.changes) {
+          deducted = true;
+          deductedFromFree = true;
+        }
+      }
+
+      if (!deducted) {
+        const freeBal = await getVisitorFreeStars(db, visitorHash);
+        let paidBal = 0;
+        if (buyer) {
+          const acct = await db
+            .prepare(`SELECT balance FROM point_accounts WHERE buyer_id = ?`)
+            .bind(buyer.buyerId)
+            .first<{ balance: number }>();
+          paidBal = acct?.balance || 0;
+        }
+        const totalBal = Math.max(freeBal, paidBal);
         return Response.json(
           {
-            error: `This wrap costs ${starCost} Stars. Restore your purchase or top up Stars in the Shop—your draft is saved!`,
+            error: `You need ${Math.max(1, starCost - totalBal)} more Stars for this wrap. Your draft is saved—top up Stars or switch to Classic (Free).`,
             code: "INSUFFICIENT_STARS",
             requiredStars: starCost,
-            currentStars: 0,
+            currentStars: totalBal,
           },
           { status: 402 }
         );
       }
-
-      const deduct = await db
-        .prepare(
-          `UPDATE point_accounts
-           SET balance = balance - ?, updated_at = datetime('now')
-           WHERE buyer_id = ? AND balance >= ?`
-        )
-        .bind(starCost, buyer.buyerId, starCost)
-        .run();
-
-      if (!deduct.meta.changes) {
-        const acct = await db
-          .prepare(`SELECT balance FROM point_accounts WHERE buyer_id = ?`)
-          .bind(buyer.buyerId)
-          .first<{ balance: number }>();
-        const bal = acct?.balance || 0;
-        return Response.json(
-          {
-            error: `You need ${starCost - bal} more Stars for this wrap. Your draft is saved—top up Stars or switch to Classic (Free).`,
-            code: "INSUFFICIENT_STARS",
-            requiredStars: starCost,
-            currentStars: bal,
-          },
-          { status: 402 }
-        );
-      }
-      buyerIdForRefund = buyer.buyerId;
     }
 
     const wrapType = requestedWrap;
@@ -221,8 +238,19 @@ export async function POST(
           .bind(starCost, buyerIdForRefund)
           .run();
       }
+      if (deductedFromFree && starCost > 0) {
+        await db
+          .prepare(
+            `UPDATE visitor_star_accounts SET balance = balance + ?, updated_at = datetime('now') WHERE visitor_token_hash = ?`
+          )
+          .bind(starCost, visitorHash)
+          .run();
+      }
       throw insertErr;
     }
+
+    // PRD 8.3: Award +1 free Star for leaving a note (capped daily=3, lifetime=12)
+    const reward = await awardFreeStars(db, visitorHash, 1);
 
     return Response.json(
       {
@@ -231,6 +259,8 @@ export async function POST(
         senderDisplayName: isAnonymous ? "Anonymous" : senderName,
         sticker,
         wrapType,
+        starsAwarded: reward.awarded,
+        freeStarsBalance: reward.balance,
       },
       { status: 201 }
     );

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { Check, Lock, Mail, Star, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { GiftBoxVisual } from "@/components/GiftBoxVisual";
 import { StarsTopUpModal } from "@/components/StarsTopUpModal";
 import { trackEvent } from "@/lib/analytics";
-import { ALL_THEMES, MAX_MESSAGE_LENGTH, STICKERS, WRAPS } from "@/lib/constants";
+import { ALL_THEMES, MAX_MESSAGE_LENGTH, QUICK_NOTE_PROMPTS, STICKERS, WRAPS } from "@/lib/constants";
 
 interface PublicDoor {
   dayNumber: number;
@@ -35,6 +36,8 @@ interface CalendarData {
   mode: number;
   startDate: string;
   timezone: string;
+  isGolden?: boolean;
+  freeStarsBalance?: number;
   filledCount: number;
   totalDoors: number;
   visitorUsedCount: number;
@@ -85,6 +88,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
   const [modalError, setModalError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [starsBalance, setStarsBalance] = useState(0);
+  const [paidStarsBalance, setPaidStarsBalance] = useState(0);
   const [topUpOpen, setTopUpOpen] = useState(false);
 
   const loadCalendar = useCallback(
@@ -100,6 +104,9 @@ export function FriendCalendarClient({ code }: { code: string }) {
           return;
         }
         setData(json);
+        if (typeof json.freeStarsBalance === "number") {
+          setStarsBalance((prev) => Math.max(prev, json.freeStarsBalance || 0));
+        }
       } catch {
         setError("Could not load this calendar. Please refresh.");
       } finally {
@@ -117,7 +124,10 @@ export function FriendCalendarClient({ code }: { code: string }) {
       .then((r) => r.json())
       .then((d) => {
         const bal = (d as { starsBalance?: number }).starsBalance;
-        if (typeof bal === "number") setStarsBalance(bal);
+        if (typeof bal === "number") {
+          setPaidStarsBalance(bal);
+          setStarsBalance((prev) => Math.max(prev, bal));
+        }
       })
       .catch(() => {});
   }, [loadCalendar]);
@@ -176,7 +186,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
           replyEventCode: isAnonymous ? undefined : replyEventCode.trim() || undefined,
         }),
       });
-      const json = (await res.json()) as { error?: string };
+      const json = (await res.json()) as { error?: string; starsAwarded?: number; freeStarsBalance?: number };
       if (!res.ok) {
         setModalError(json.error || "Could not send your note.");
         return;
@@ -187,10 +197,17 @@ export function FriendCalendarClient({ code }: { code: string }) {
       } catch {
         // Ignore
       }
+      if (typeof json.freeStarsBalance === "number") {
+        setStarsBalance(Math.max(paidStarsBalance, json.freeStarsBalance));
+      }
       trackEvent("door_note_sent", { day: selectedDoor.dayNumber, sticker });
       setBody("");
       setSelectedDoor(null);
-      setToast(`Day ${selectedDoor.dayNumber} sealed! Your secret note is inside.`);
+      setToast(
+        `Day ${selectedDoor.dayNumber} sealed!${
+          json.starsAwarded ? ` You earned +${json.starsAwarded} ★!` : ""
+        }`
+      );
       setTimeout(() => setToast(null), 4000);
       await loadCalendar(visitorToken);
     } catch {
@@ -405,11 +422,18 @@ export function FriendCalendarClient({ code }: { code: string }) {
           >
             {data.doors.map((door, idx) => {
               const isLast = door.dayNumber === data.mode;
-              const bgClass = door.filled
-                ? "bg-[#263D70]"
-                : isLast
-                ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45]"
-                : DOOR_COLORS[idx % DOOR_COLORS.length];
+              const wrapBg =
+                data.isGolden || door.wrapType === "gold_foil"
+                  ? "bg-gradient-to-br from-[#F6DF98] via-[#D8A746] to-[#B5822E]"
+                  : door.wrapType === "frosted"
+                  ? "bg-gradient-to-br from-[#EAF4FF] via-[#B8D4EE] to-[#7CA7CF]"
+                  : door.wrapType === "northern_lights"
+                  ? "bg-gradient-to-br from-[#17264D] via-[#267456] to-[#9664A1]"
+                  : door.filled
+                  ? "bg-[#263D70]"
+                  : isLast
+                  ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45]"
+                  : DOOR_COLORS[idx % DOOR_COLORS.length];
 
               return (
                 <button
@@ -419,7 +443,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
                     setModalError(null);
                     setSelectedDoor(door);
                   }}
-                  className={`gift-door-tile ${bgClass} flex aspect-square cursor-pointer flex-col items-center justify-center p-2 text-center`}
+                  className={`gift-door-tile ${wrapBg} flex aspect-square cursor-pointer flex-col items-center justify-center p-2 text-center`}
                 >
                   <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/60 bg-[#17264D]/85 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
                     {door.dayNumber}
@@ -555,6 +579,18 @@ export function FriendCalendarClient({ code }: { code: string }) {
                       {body.length} / {MAX_MESSAGE_LENGTH}
                     </span>
                   </div>
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {QUICK_NOTE_PROMPTS.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => handleBodyChange(p)}
+                        className="rounded-full border border-[#E5D6BB] bg-white px-2.5 py-1 text-[11px] text-[#4B5563] hover:border-[#B52D50] hover:text-[#B52D50]"
+                      >
+                        + {p.slice(0, 24)}…
+                      </button>
+                    ))}
+                  </div>
                   <textarea
                     id="noteBody"
                     rows={4}
@@ -577,19 +613,21 @@ export function FriendCalendarClient({ code }: { code: string }) {
 
                 <div>
                   <span className="mb-1.5 block text-xs font-bold text-[#263044]">
-                    Pick a Free Sticker
+                    Pick a Free Sticker (8 Festive Icons)
                   </span>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-4 gap-2">
                     {STICKERS.map((s) => (
                       <button
                         key={s.id}
                         type="button"
                         onClick={() => setSticker(s.id)}
-                        className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 bg-white px-2 py-2 text-xs font-bold ${
-                          sticker === s.id ? "border-[#B52D50]" : "border-[#E5D6BB]"
+                        className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border-2 bg-white p-1.5 text-[11px] font-bold ${
+                          sticker === s.id
+                            ? "border-[#B52D50] bg-[#FCEBED]/40"
+                            : "border-[#E5D6BB]"
                         }`}
                       >
-                        <img src={s.src} alt="" width={26} height={26} />
+                        <img src={s.src} alt="" width={28} height={28} />
                         {s.label}
                       </button>
                     ))}
@@ -597,10 +635,10 @@ export function FriendCalendarClient({ code }: { code: string }) {
                 </div>
 
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#263044]">Envelope Wrap</span>
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#263044]">Gift Wrapping</span>
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF1FA] px-2 py-0.5 font-bold text-[#315D91]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF1FA] px-2.5 py-0.5 font-bold text-[#315D91]">
                         <Star className="h-3 w-3 fill-[#D8A746] text-[#D8A746]" />
                         {starsBalance}
                       </span>
@@ -613,23 +651,32 @@ export function FriendCalendarClient({ code }: { code: string }) {
                       </button>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-4 gap-2">
                     {WRAPS.map((w) => (
                       <button
                         key={w.id}
                         type="button"
                         onClick={() => setSelectedWrap(w.id)}
-                        className={`rounded-xl border-2 bg-white p-2.5 text-left ${
-                          selectedWrap === w.id ? "border-[#B52D50]" : "border-[#E5D6BB]"
+                        className={`flex flex-col items-center rounded-xl border-2 bg-white px-1.5 pt-3.5 pb-2 text-center transition ${
+                          selectedWrap === w.id
+                            ? "border-[#B52D50] ring-2 ring-[#B52D50]/15"
+                            : "border-[#E5D6BB]"
                         }`}
                       >
-                        <div className="text-xs font-bold text-[#263044]">{w.label}</div>
-                        <div className="text-[11px] font-semibold text-[#237A57]">
-                          {w.stars === 0 ? "Free" : `${w.stars} Stars`}
+                        <GiftBoxVisual wrap={w.id} dayLabel={selectedDoor.dayNumber} size="sm" />
+                        <div className="mt-2 text-[11px] leading-tight font-bold text-[#263044]">
+                          {w.label}
+                        </div>
+                        <div className="mt-0.5 text-[10px] font-semibold text-[#237A57]">
+                          {w.stars === 0 ? "Free" : `★ ${w.stars}`}
                         </div>
                       </button>
                     ))}
                   </div>
+                  <p className="mt-1.5 text-[11px] text-[#85818A]">
+                    Earn <strong>+1 ★</strong> for every note you leave &amp; <strong>+1 ★</strong>{" "}
+                    for each door you open.
+                  </p>
                   {(() => {
                     const chosen = WRAPS.find((w) => w.id === selectedWrap);
                     if (!chosen || chosen.stars === 0 || starsBalance >= chosen.stars) return null;

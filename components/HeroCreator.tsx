@@ -8,13 +8,11 @@ import { trackEvent } from "@/lib/analytics";
 import { ALL_THEMES, type ThemeId } from "@/lib/constants";
 
 interface GiftStyle {
-  bg: string;
-  ribbon: string;
-  bow: string;
+  img: string;
   tagBg: string;
   tagText: string;
-  pattern?: string;
-  bevel?: string;
+  slotBg: string;
+  slotBorder: string;
 }
 
 interface ThemeVisualPack {
@@ -26,92 +24,102 @@ interface ThemeVisualPack {
   gifts: GiftStyle[];
 }
 
+const GIFT_IMG = {
+  crimson: "/assets/gifts/gift-crimson.webp",
+  emerald: "/assets/gifts/gift-emerald.webp",
+  sapphire: "/assets/gifts/gift-sapphire.webp",
+  amethyst: "/assets/gifts/gift-amethyst.webp",
+  gold: "/assets/gifts/gift-gold.webp",
+  rose: "/assets/gifts/gift-rose.webp",
+  frost: "/assets/gifts/gift-frost.webp",
+} as const;
+
 const THEME_VISUALS: Record<string, ThemeVisualPack> = {
   snowy: {
-    tagline: "Classic snowy night with twinkling fairy lights & patterned holiday gifts",
+    tagline: "Classic snowy night with twinkling fairy lights & storybook velvet gifts",
     backdropMode: "winter_lights",
     frameClass: "wood-frame",
-    boardBg: "linear-gradient(180deg, #1B3263 0%, #142449 100%)",
+    boardBg: "linear-gradient(180deg, #182C58 0%, #101E3E 100%)",
     gifts: [
-      { bg: "linear-gradient(145deg,#E7BC5C,#C48F2E)", ribbon: "#C9334D", bow: "#E45B73", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#4B8AC2,#2B5D8F)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#2F8D6A,#1D6147)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-stripes" },
-      { bg: "linear-gradient(145deg,#8F5CA8,#64387A)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-stripes" },
-      { bg: "linear-gradient(145deg,#D4405D,#9E213C)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#E7BC5C,#C48F2E)", ribbon: "#C9334D", bow: "#E45B73", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
+      { img: GIFT_IMG.gold, tagBg: "#FFF9ED", tagText: "#263044", slotBg: "rgba(10,18,40,0.42)", slotBorder: "rgba(242,213,139,0.22)" },
+      { img: GIFT_IMG.sapphire, tagBg: "#FFF9ED", tagText: "#263044", slotBg: "rgba(10,18,40,0.42)", slotBorder: "rgba(147,197,253,0.22)" },
+      { img: GIFT_IMG.emerald, tagBg: "#FFF9ED", tagText: "#263044", slotBg: "rgba(10,18,40,0.42)", slotBorder: "rgba(110,231,183,0.2)" },
+      { img: GIFT_IMG.amethyst, tagBg: "#FFF9ED", tagText: "#263044", slotBg: "rgba(10,18,40,0.42)", slotBorder: "rgba(216,184,232,0.22)" },
+      { img: GIFT_IMG.crimson, tagBg: "#FFF9ED", tagText: "#263044", slotBg: "rgba(10,18,40,0.42)", slotBorder: "rgba(246,166,182,0.22)" },
+      { img: GIFT_IMG.frost, tagBg: "#FFF9ED", tagText: "#263044", slotBg: "rgba(10,18,40,0.42)", slotBorder: "rgba(186,230,253,0.26)" },
     ],
   },
   gingerbread: {
-    tagline: "Warm gingerbread cabin glow with cozy spice & gold holiday wraps",
+    tagline: "Warm gingerbread cabin glow with cozy velvet & 24K gold holiday gifts",
     backdropMode: "winter_lights",
     frameClass: "wood-frame",
-    boardBg: "linear-gradient(180deg, #4A2A1A 0%, #301A0F 100%)",
+    boardBg: "linear-gradient(180deg, #432415 0%, #2A150C 100%)",
     gifts: [
-      { bg: "linear-gradient(145deg,#D4405D,#9E213C)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#E7BC5C,#C48F2E)", ribbon: "#8F223A", bow: "#C9334D", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-stripes" },
-      { bg: "linear-gradient(145deg,#2F8D6A,#1D6147)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#C4773D,#8C4E22)", ribbon: "#FFF3D9", bow: "#F2D58B", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-stripes" },
-      { bg: "linear-gradient(145deg,#4B8AC2,#2B5D8F)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#8F5CA8,#64387A)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-stripes" },
+      { img: GIFT_IMG.crimson, tagBg: "#FFF9ED", tagText: "#4A2312", slotBg: "rgba(26,12,6,0.45)", slotBorder: "rgba(242,213,139,0.24)" },
+      { img: GIFT_IMG.gold, tagBg: "#FFF9ED", tagText: "#4A2312", slotBg: "rgba(26,12,6,0.45)", slotBorder: "rgba(242,213,139,0.3)" },
+      { img: GIFT_IMG.emerald, tagBg: "#FFF9ED", tagText: "#4A2312", slotBg: "rgba(26,12,6,0.45)", slotBorder: "rgba(242,213,139,0.22)" },
+      { img: GIFT_IMG.sapphire, tagBg: "#FFF9ED", tagText: "#4A2312", slotBg: "rgba(26,12,6,0.45)", slotBorder: "rgba(242,213,139,0.22)" },
+      { img: GIFT_IMG.rose, tagBg: "#FFF9ED", tagText: "#4A2312", slotBg: "rgba(26,12,6,0.45)", slotBorder: "rgba(242,213,139,0.24)" },
+      { img: GIFT_IMG.amethyst, tagBg: "#FFF9ED", tagText: "#4A2312", slotBg: "rgba(26,12,6,0.45)", slotBorder: "rgba(242,213,139,0.22)" },
     ],
   },
   candy: {
-    tagline: "Peppermint crimson velvet cabinet with bright candy-striped festive gifts",
+    tagline: "Peppermint crimson velvet cabinet with bright festive storybook gifts",
     backdropMode: "winter_lights",
     frameClass: "wood-frame",
-    boardBg: "linear-gradient(180deg, #7A1E3B 0%, #4D1125 100%)",
+    boardBg: "linear-gradient(180deg, #6E1A35 0%, #420D1F 100%)",
     gifts: [
-      { bg: "linear-gradient(145deg,#E7BC5C,#C48F2E)", ribbon: "#C9334D", bow: "#E45B73", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#4B8AC2,#2B5D8F)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#2F8D6A,#1D6147)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-stripes" },
-      { bg: "linear-gradient(145deg,#8F5CA8,#64387A)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-stripes" },
-      { bg: "linear-gradient(145deg,#D4405D,#9E213C)", ribbon: "#F2D58B", bow: "#E5B851", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
-      { bg: "linear-gradient(145deg,#E7BC5C,#C48F2E)", ribbon: "#C9334D", bow: "#E45B73", tagBg: "#FFF9ED", tagText: "#263044", pattern: "gift-pattern-dots" },
+      { img: GIFT_IMG.crimson, tagBg: "#FFF9ED", tagText: "#6E1A35", slotBg: "rgba(38,6,18,0.42)", slotBorder: "rgba(249,214,235,0.24)" },
+      { img: GIFT_IMG.rose, tagBg: "#FFF9ED", tagText: "#6E1A35", slotBg: "rgba(38,6,18,0.42)", slotBorder: "rgba(249,214,235,0.26)" },
+      { img: GIFT_IMG.gold, tagBg: "#FFF9ED", tagText: "#6E1A35", slotBg: "rgba(38,6,18,0.42)", slotBorder: "rgba(242,213,139,0.28)" },
+      { img: GIFT_IMG.emerald, tagBg: "#FFF9ED", tagText: "#6E1A35", slotBg: "rgba(38,6,18,0.42)", slotBorder: "rgba(242,213,139,0.22)" },
+      { img: GIFT_IMG.sapphire, tagBg: "#FFF9ED", tagText: "#6E1A35", slotBg: "rgba(38,6,18,0.42)", slotBorder: "rgba(249,214,235,0.22)" },
+      { img: GIFT_IMG.amethyst, tagBg: "#FFF9ED", tagText: "#6E1A35", slotBg: "rgba(38,6,18,0.42)", slotBorder: "rgba(249,214,235,0.22)" },
     ],
   },
   royal_palace: {
     badge: "IMPERIAL JEWELS",
-    tagline: "Ruby, emerald, amethyst & 24K mirror-gold jewel cabinet — free edition",
+    tagline: "Ruby, emerald, amethyst & 24K mirror-gold velvet jewel cabinet — free edition",
     backdropMode: "royal_bokeh",
     frameClass: "royal-frame",
     boardBg: "linear-gradient(180deg, #250814 0%, #15040B 100%)",
     gifts: [
-      { bg: "linear-gradient(145deg,#B81D3D,#6D0B22)", ribbon: "#F3D37A", bow: "#E6B951", tagBg: "#FFF9ED", tagText: "#5B0B1E", bevel: "inset 0 0 0 2px rgba(243,211,122,0.55)" },
-      { bg: "linear-gradient(145deg,#187C56,#0B4730)", ribbon: "#F3D37A", bow: "#E6B951", tagBg: "#0D3D2A", tagText: "#F7DF9A", bevel: "inset 0 0 0 2px rgba(243,211,122,0.5)" },
-      { bg: "linear-gradient(145deg,#FCE8A6,#D8A43C 55%,#9C6B16)", ribbon: "#9B1A34", bow: "#B82240", tagBg: "#FFF9ED", tagText: "#5B3B08", bevel: "inset 0 0 0 2px rgba(255,248,220,0.65)" },
-      { bg: "linear-gradient(145deg,#48318D,#251754)", ribbon: "#F3D37A", bow: "#E6B951", tagBg: "#FFF9ED", tagText: "#2C1D61", bevel: "inset 0 0 0 2px rgba(243,211,122,0.5)" },
-      { bg: "linear-gradient(145deg,#187C56,#0B4730)", ribbon: "#F3D37A", bow: "#E6B951", tagBg: "#0D3D2A", tagText: "#F7DF9A", bevel: "inset 0 0 0 2px rgba(243,211,122,0.5)" },
-      { bg: "linear-gradient(145deg,#FFF3EA,#F3D3DA 65%,#E4B9C8)", ribbon: "#9B1A34", bow: "#B82240", tagBg: "#70142A", tagText: "#FFF9ED", bevel: "inset 0 0 0 2px rgba(216,167,70,0.55)" },
+      { img: GIFT_IMG.crimson, tagBg: "#FFF9ED", tagText: "#5B0B1E", slotBg: "rgba(18,3,10,0.62)", slotBorder: "rgba(243,211,122,0.42)" },
+      { img: GIFT_IMG.emerald, tagBg: "#0D3D2A", tagText: "#F7DF9A", slotBg: "rgba(18,3,10,0.62)", slotBorder: "rgba(243,211,122,0.42)" },
+      { img: GIFT_IMG.gold, tagBg: "#FFF9ED", tagText: "#5B3B08", slotBg: "rgba(18,3,10,0.62)", slotBorder: "rgba(255,248,220,0.5)" },
+      { img: GIFT_IMG.amethyst, tagBg: "#FFF9ED", tagText: "#2C1D61", slotBg: "rgba(18,3,10,0.62)", slotBorder: "rgba(243,211,122,0.42)" },
+      { img: GIFT_IMG.emerald, tagBg: "#0D3D2A", tagText: "#F7DF9A", slotBg: "rgba(18,3,10,0.62)", slotBorder: "rgba(243,211,122,0.42)" },
+      { img: GIFT_IMG.rose, tagBg: "#70142A", tagText: "#FFF9ED", slotBg: "rgba(18,3,10,0.62)", slotBorder: "rgba(243,211,122,0.42)" },
     ],
   },
   sugar_plum: {
     badge: "SUGAR PLUM",
-    tagline: "Pink pearl, champagne & lilac foil gifts with sugar sparkles — free edition",
+    tagline: "Pink pearl, champagne & lilac velvet gifts with sugar sparkles — free edition",
     backdropMode: "plum_bokeh",
     frameClass: "plum-frame",
     boardBg: "linear-gradient(180deg, #240A24 0%, #140516 100%)",
     gifts: [
-      { bg: "linear-gradient(145deg,#A44088,#5D1D51)", ribbon: "#F9D6EB", bow: "#F3B6DA", tagBg: "#FFF9FD", tagText: "#5D1D51", bevel: "inset 0 0 0 2px rgba(249,214,235,0.45)" },
-      { bg: "linear-gradient(145deg,#FFF4FA,#F2CFE5)", ribbon: "#8B3072", bow: "#A44088", tagBg: "#5D1D51", tagText: "#FFF9FD", bevel: "inset 0 0 0 2px rgba(255,255,255,0.7)" },
-      { bg: "linear-gradient(145deg,#DE62A3,#9A2E6C)", ribbon: "#FCE2C4", bow: "#F4C595", tagBg: "#FFF9FD", tagText: "#7C1E55", bevel: "inset 0 0 0 2px rgba(252,226,196,0.45)" },
-      { bg: "linear-gradient(145deg,#9E8AE0,#5F4BA6)", ribbon: "#F7DF9A", bow: "#E8C77B", tagBg: "#FFF9FD", tagText: "#402F7D", bevel: "inset 0 0 0 2px rgba(247,223,154,0.48)" },
-      { bg: "linear-gradient(145deg,#FFF7EC,#F5DFD6)", ribbon: "#8B3072", bow: "#5D1D51", tagBg: "#5D1D51", tagText: "#FFF9FD", bevel: "inset 0 0 0 2px rgba(232,199,123,0.5)" },
-      { bg: "linear-gradient(145deg,#FBEAF4,#E9B8DC)", ribbon: "#5D1D51", bow: "#7C2468", tagBg: "#491440", tagText: "#FFF9FD", bevel: "inset 0 0 0 2px rgba(255,255,255,0.65)" },
+      { img: GIFT_IMG.rose, tagBg: "#FFF9FD", tagText: "#5D1D51", slotBg: "rgba(24,5,28,0.58)", slotBorder: "rgba(249,214,235,0.36)" },
+      { img: GIFT_IMG.amethyst, tagBg: "#5D1D51", tagText: "#FFF9FD", slotBg: "rgba(24,5,28,0.58)", slotBorder: "rgba(249,214,235,0.36)" },
+      { img: GIFT_IMG.frost, tagBg: "#FFF9FD", tagText: "#5D1D51", slotBg: "rgba(24,5,28,0.58)", slotBorder: "rgba(249,214,235,0.36)" },
+      { img: GIFT_IMG.gold, tagBg: "#FFF9FD", tagText: "#5D1D51", slotBg: "rgba(24,5,28,0.58)", slotBorder: "rgba(247,223,154,0.4)" },
+      { img: GIFT_IMG.rose, tagBg: "#5D1D51", tagText: "#FFF9FD", slotBg: "rgba(24,5,28,0.58)", slotBorder: "rgba(249,214,235,0.36)" },
+      { img: GIFT_IMG.amethyst, tagBg: "#FFF9FD", tagText: "#491440", slotBg: "rgba(24,5,28,0.58)", slotBorder: "rgba(249,214,235,0.36)" },
     ],
   },
   aurora_night: {
     badge: "NORTHERN LIGHTS",
-    tagline: "Arctic midnight sky with emerald aurora, frosted silver & starry foil wraps",
+    tagline: "Arctic midnight sky with aurora teal, frosted winter & starry velvet wraps",
     backdropMode: "aurora_glow",
     frameClass: "aurora-frame",
     boardBg: "linear-gradient(180deg, #0D1D3B 0%, #071124 100%)",
     gifts: [
-      { bg: "linear-gradient(145deg,#1E5E6E,#0F3347)", ribbon: "#8CE8D0", bow: "#B8F7E6", tagBg: "#0A2033", tagText: "#B8F7E6", bevel: "inset 0 0 0 2px rgba(140,232,208,0.45)" },
-      { bg: "linear-gradient(145deg,#3C4C9E,#1E2861)", ribbon: "#D8B8E8", bow: "#EBD5F7", tagBg: "#FFF9FD", tagText: "#232B66", bevel: "inset 0 0 0 2px rgba(216,184,232,0.45)" },
-      { bg: "linear-gradient(145deg,#247A6B,#124943)", ribbon: "#F2D58B", bow: "#E8C77B", tagBg: "#FFF9ED", tagText: "#124943", bevel: "inset 0 0 0 2px rgba(242,213,139,0.45)" },
-      { bg: "linear-gradient(145deg,#EBF5FF,#B8D4EE)", ribbon: "#263D70", bow: "#3C5A96", tagBg: "#17264D", tagText: "#EAF4FF", bevel: "inset 0 0 0 2px rgba(255,255,255,0.75)" },
-      { bg: "linear-gradient(145deg,#5F3C8A,#321D52)", ribbon: "#8CE8D0", bow: "#B8F7E6", tagBg: "#FFF9FD", tagText: "#3C2061", bevel: "inset 0 0 0 2px rgba(140,232,208,0.45)" },
-      { bg: "linear-gradient(145deg,#255B8F,#133357)", ribbon: "#F2D58B", bow: "#E8C77B", tagBg: "#FFF9ED", tagText: "#133357", bevel: "inset 0 0 0 2px rgba(242,213,139,0.45)" },
+      { img: GIFT_IMG.frost, tagBg: "#0A2033", tagText: "#B8F7E6", slotBg: "rgba(6,16,36,0.62)", slotBorder: "rgba(140,232,208,0.36)" },
+      { img: GIFT_IMG.sapphire, tagBg: "#FFF9FD", tagText: "#17264D", slotBg: "rgba(6,16,36,0.62)", slotBorder: "rgba(140,232,208,0.3)" },
+      { img: GIFT_IMG.emerald, tagBg: "#FFF9ED", tagText: "#124943", slotBg: "rgba(6,16,36,0.62)", slotBorder: "rgba(140,232,208,0.32)" },
+      { img: GIFT_IMG.amethyst, tagBg: "#FFF9FD", tagText: "#3C2061", slotBg: "rgba(6,16,36,0.62)", slotBorder: "rgba(216,184,232,0.36)" },
+      { img: GIFT_IMG.frost, tagBg: "#0A2033", tagText: "#B8F7E6", slotBg: "rgba(6,16,36,0.62)", slotBorder: "rgba(140,232,208,0.36)" },
+      { img: GIFT_IMG.sapphire, tagBg: "#FFF9ED", tagText: "#133357", slotBg: "rgba(6,16,36,0.62)", slotBorder: "rgba(242,213,139,0.32)" },
     ],
   },
 };
@@ -355,53 +363,29 @@ export function HeroCreator({
             >
               {Array.from({ length: mode }, (_, idx) => {
                 const day = idx + 1;
-                const g = visual.gifts[idx % visual.gifts.length];
+                const rowShift = Math.floor(idx / (mode === 24 ? 6 : 4)) * 2;
+                const g = visual.gifts[(idx + rowShift) % visual.gifts.length];
                 return (
                   <div
                     key={day}
                     style={{
-                      background: g.bg,
-                      boxShadow: g.bevel
-                        ? `${g.bevel}, 0 6px 14px rgba(0,0,0,0.38)`
-                        : "inset 0 2px 0 rgba(255,255,255,0.3), 0 6px 14px rgba(0,0,0,0.36)",
+                      background: g.slotBg,
+                      borderColor: g.slotBorder,
+                      boxShadow: "inset 0 2px 8px rgba(0,0,0,0.42)",
                     }}
-                    className={`relative flex aspect-square flex-col items-center justify-center rounded-xl transition-transform duration-150 hover:-translate-y-0.5 hover:scale-[1.03] ${
-                      g.pattern || "gift-foil-gloss"
-                    }`}
+                    className="group relative flex aspect-square items-center justify-center rounded-xl border p-1 transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:border-[#F2D58B]/65"
                   >
-                    {/* Sculpted Satin Bow Loops on Top */}
-                    <svg
-                      viewBox="0 0 44 16"
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-2 left-1/2 z-20 h-4 w-9 -translate-x-1/2 drop-shadow"
-                    >
-                      <ellipse cx="14" cy="9" rx="9" ry="5.5" fill={g.bow} transform="rotate(-14 14 9)" />
-                      <ellipse cx="30" cy="9" rx="9" ry="5.5" fill={g.bow} transform="rotate(14 30 9)" />
-                      <circle cx="22" cy="10" r="3.5" fill={g.ribbon} />
-                    </svg>
-
-                    {/* Glossy Lid Rim */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-0 right-0 left-0 h-[22%] rounded-t-xl border-b border-black/15 bg-white/15"
+                    <img
+                      src={g.img}
+                      alt={`Day ${day} gift box`}
+                      width={140}
+                      height={140}
+                      loading={idx < 12 ? "eager" : "lazy"}
+                      className="h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.48)] transition-transform duration-150 group-hover:scale-105"
                     />
-
-                    {/* Vertical & Horizontal Metallic Ribbons */}
-                    <span
-                      aria-hidden="true"
-                      style={{ background: g.ribbon }}
-                      className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-[15%] -translate-x-1/2 opacity-90"
-                    />
-                    <span
-                      aria-hidden="true"
-                      style={{ background: g.ribbon }}
-                      className="pointer-events-none absolute right-0 left-0 top-[52%] h-[14%] -translate-y-1/2 opacity-85"
-                    />
-
-                    {/* Crisp Paper / Medallion Day Tag */}
                     <span
                       style={{ background: g.tagBg, color: g.tagText }}
-                      className="font-display relative z-10 rounded-md border border-black/10 px-2.5 py-0.5 text-sm font-bold shadow-md sm:text-base"
+                      className="font-display pointer-events-none absolute bottom-1.5 left-1/2 z-10 -translate-x-1/2 rounded-md border border-black/15 px-2 py-0.5 text-xs leading-none font-bold shadow-md sm:text-sm"
                     >
                       {day}
                     </span>

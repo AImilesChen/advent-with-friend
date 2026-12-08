@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Lock, Mail, Star, Trash2 } from "lucide-react";
+import { Check, Gift, Lock, Mail, Sparkles, Star, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { GiftBoxVisual } from "@/components/GiftBoxVisual";
 import { StarsTopUpModal } from "@/components/StarsTopUpModal";
@@ -39,6 +39,7 @@ interface CalendarData {
   timezone: string;
   isGolden?: boolean;
   freeStarsBalance?: number;
+  canClaimWelcome?: boolean;
   filledCount: number;
   totalDoors: number;
   visitorUsedCount: number;
@@ -81,6 +82,8 @@ export function FriendCalendarClient({ code }: { code: string }) {
   const [toast, setToast] = useState<string | null>(null);
   const [starsBalance, setStarsBalance] = useState(0);
   const [paidStarsBalance, setPaidStarsBalance] = useState(0);
+  const [canClaimWelcome, setCanClaimWelcome] = useState(false);
+  const [claimingWelcome, setClaimingWelcome] = useState(false);
   const [topUpOpen, setTopUpOpen] = useState(false);
 
   const loadCalendar = useCallback(
@@ -102,6 +105,9 @@ export function FriendCalendarClient({ code }: { code: string }) {
         }
         if (typeof json.freeStarsBalance === "number") {
           setStarsBalance((prev) => Math.max(prev, json.freeStarsBalance || 0));
+        }
+        if (typeof json.canClaimWelcome === "boolean") {
+          setCanClaimWelcome(json.canClaimWelcome);
         }
       } catch {
         setError("Could not load this calendar. Please refresh.");
@@ -237,6 +243,35 @@ export function FriendCalendarClient({ code }: { code: string }) {
     }
   };
 
+  const handleClaimWelcome = async () => {
+    if (!visitorToken || claimingWelcome) return;
+    setClaimingWelcome(true);
+    try {
+      const res = await fetch("/api/stars/welcome", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visitorToken }),
+      });
+      const json = (await res.json()) as { claimed?: boolean; awarded?: number; balance?: number };
+      if (res.ok) {
+        setCanClaimWelcome(false);
+        if (typeof json.balance === "number") {
+          setStarsBalance((prev) => Math.max(prev, json.balance!));
+        }
+        setToast(
+          json.claimed
+            ? "Welcome gift! +5 Free ★ added — try Gold Foil wrap free!"
+            : "Your 5 Free ★ welcome bonus is already in your balance."
+        );
+        setTimeout(() => setToast(null), 4000);
+      }
+    } catch {
+      // Non-blocking
+    } finally {
+      setClaimingWelcome(false);
+    }
+  };
+
   const jumpToNextOpenDoor = () => {
     if (!data) return;
     const nextOpen = data.doors.find((d) => !d.filled);
@@ -368,58 +403,166 @@ export function FriendCalendarClient({ code }: { code: string }) {
           </div>
         </div>
 
-        {/* Gift Wrapping */}
+        {/* Gift Wrapping with Themed Cards, 5 Free Welcome Stars & Clear Pack Prices */}
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wide text-[#4B5563] uppercase">
               Gift Wrap
             </span>
-            <div className="flex items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF1FA] px-2.5 py-0.5 font-bold text-[#315D91]">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {canClaimWelcome && (
+                <button
+                  type="button"
+                  disabled={claimingWelcome}
+                  onClick={handleClaimWelcome}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#D8A746] bg-gradient-to-r from-[#FFF5CC] to-[#FCE291] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7A4A0A] shadow-sm transition hover:scale-[1.03]"
+                >
+                  <Gift className="h-3 w-3 text-[#B52D50]" />
+                  {claimingWelcome ? "Claiming..." : "Claim 5 Free ★"}
+                </button>
+              )}
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#CBDDF2] bg-[#EAF1FA] px-2.5 py-0.5 font-bold text-[#315D91]">
                 <Star className="h-3 w-3 fill-[#D8A746] text-[#D8A746]" />
                 {starsBalance}
               </span>
               <button
                 type="button"
                 onClick={() => setTopUpOpen(true)}
-                className="font-bold text-[#B52D50] underline"
+                className="cursor-pointer font-bold text-[#B52D50] underline"
               >
-                + Get more
+                + Buy Stars
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-4 gap-1.5">
-            {WRAPS.map((w) => (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => setSelectedWrap(w.id)}
-                className={`flex flex-col items-center rounded-xl border-2 bg-white px-1 py-2 text-center transition ${
-                  selectedWrap === w.id
-                    ? "border-[#B52D50] bg-[#FFF4F6] ring-1 ring-[#B52D50]/25"
-                    : "border-[#E5D6BB] hover:border-[#C9B08A]"
-                }`}
-              >
-                <GiftBoxVisual wrap={w.id} dayLabel={door.dayNumber} size="sm" />
-                <div className="mt-1.5 text-[10px] leading-tight font-bold text-[#263044]">
-                  {w.label}
-                </div>
-                <div className="mt-0.5 text-[10px] font-semibold text-[#237A57]">
-                  {w.stars === 0 ? "Free" : `★ ${w.stars}`}
-                </div>
-              </button>
-            ))}
+
+          <div className="grid grid-cols-4 gap-2">
+            {(
+              [
+                {
+                  id: "classic",
+                  label: "Classic",
+                  stars: 0,
+                  priceHint: "Free",
+                  cardBg: "linear-gradient(180deg, #FFFDF9 0%, #F5ECE0 100%)",
+                  accentBorder: "#B52D50",
+                },
+                {
+                  id: "gold_foil",
+                  label: "Gold Foil",
+                  stars: 5,
+                  priceHint: "~$1.25",
+                  cardBg: "linear-gradient(180deg, #FFFBEF 0%, #FCE8A6 100%)",
+                  accentBorder: "#C58C24",
+                },
+                {
+                  id: "frosted",
+                  label: "Frosted",
+                  stars: 8,
+                  priceHint: "~$2.00",
+                  cardBg: "linear-gradient(180deg, #F3FAFF 0%, #CDE5F8 100%)",
+                  accentBorder: "#3A74A8",
+                },
+                {
+                  id: "northern_lights",
+                  label: "Aurora",
+                  stars: 12,
+                  priceHint: "~$2.99",
+                  cardBg: "linear-gradient(180deg, #F6F1FF 0%, #E2F4F0 55%, #E4D7FA 100%)",
+                  accentBorder: "#7B4DA8",
+                },
+              ] as const
+            ).map((w) => {
+              const active = selectedWrap === w.id;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => setSelectedWrap(w.id)}
+                  style={{
+                    background: w.cardBg,
+                    borderColor: active ? w.accentBorder : "#E5D6BB",
+                  }}
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border-2 px-1.5 pt-2.5 pb-2 text-center transition-all duration-150 ${
+                    active
+                      ? "-translate-y-0.5 scale-[1.03] shadow-md ring-2 ring-[#B52D50]/20"
+                      : "hover:-translate-y-0.5 hover:shadow-sm"
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute -top-1.5 -right-1.5 z-20 flex h-4 w-4 items-center justify-center rounded-full bg-[#B52D50] text-white shadow">
+                      <Check className="h-2.5 w-2.5" />
+                    </span>
+                  )}
+                  <GiftBoxVisual wrap={w.id} dayLabel={door.dayNumber} size="sm" />
+                  <div className="mt-1.5 text-[11px] leading-tight font-extrabold text-[#263044]">
+                    {w.label}
+                  </div>
+                  <div
+                    className={`mt-0.5 text-[10px] font-bold ${
+                      w.stars === 0 ? "text-[#237A57]" : "text-[#9A5B13]"
+                    }`}
+                  >
+                    {w.stars === 0 ? "Free" : `★ ${w.stars}`}
+                  </div>
+                  {w.stars > 0 && (
+                    <div className="text-[9px] font-medium text-[#6B7280]">{w.priceHint}</div>
+                  )}
+                </button>
+              );
+            })}
           </div>
-          {starsShortfall > 0 && chosenWrap && (
-            <p className="mt-2 rounded-xl bg-[#FFF3D9] px-3 py-2 text-xs text-[#A96B16]">
-              You need <strong>{starsShortfall} more Stars</strong> for {chosenWrap.label}.{" "}
+
+          {/* Transparent Star Pack Pricing Strip */}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-[#E5D6BB] bg-white/85 px-2.5 py-1.5 text-[10px] text-[#4B5563]">
+            <span className="inline-flex items-center gap-1 font-bold text-[#263044]">
+              <Sparkles className="h-3 w-3 text-[#D8A746]" />
+              Star Packs:
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setTopUpOpen(true)}
-                className="font-bold text-[#B52D50] underline"
+                className="cursor-pointer rounded-md border border-[#E5D6BB] bg-[#FFF9ED] px-1.5 py-0.5 font-bold text-[#263044] hover:border-[#B52D50]"
               >
-                Get more Stars
-              </button>{" "}
+                20 ★ · $4.99
+              </button>
+              <button
+                type="button"
+                onClick={() => setTopUpOpen(true)}
+                className="cursor-pointer rounded-md border border-[#D8A746] bg-[#FFF5D6] px-1.5 py-0.5 font-bold text-[#8A520E] hover:border-[#B52D50]"
+              >
+                45 ★ · $9.99
+              </button>
+              <button
+                type="button"
+                onClick={() => setTopUpOpen(true)}
+                className="cursor-pointer rounded-md border border-[#E5D6BB] bg-[#FFF9ED] px-1.5 py-0.5 font-bold text-[#263044] hover:border-[#B52D50]"
+              >
+                100 ★ · $19.99
+              </button>
+            </div>
+          </div>
+
+          {starsShortfall > 0 && chosenWrap && (
+            <p className="mt-2 rounded-xl bg-[#FFF3D9] px-3 py-2 text-xs text-[#A96B16]">
+              You need <strong>{starsShortfall} more Stars</strong> for {chosenWrap.label}.{" "}
+              {canClaimWelcome ? (
+                <button
+                  type="button"
+                  onClick={handleClaimWelcome}
+                  className="cursor-pointer font-bold text-[#B52D50] underline"
+                >
+                  Claim 5 Free ★ first
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setTopUpOpen(true)}
+                  className="cursor-pointer font-bold text-[#B52D50] underline"
+                >
+                  Buy Stars (from $4.99)
+                </button>
+              )}{" "}
               or switch to Classic (Free).
             </p>
           )}
@@ -677,7 +820,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
                       data.theme,
                       door.dayNumber,
                       data.mode,
-                      door.wrapType,
+                      door.filled ? door.wrapType : selectedWrap,
                       data.isGolden
                     );
 
@@ -690,19 +833,23 @@ export function FriendCalendarClient({ code }: { code: string }) {
                           setSelectedDay(door.dayNumber);
                         }}
                         style={{
-                          background: door.filled ? cabinet.slotBg : "rgba(10,18,40,0.28)",
+                          background: door.filled
+                            ? cabinet.slotBg
+                            : isSelected
+                            ? "rgba(255,249,237,0.14)"
+                            : "rgba(10,18,40,0.34)",
                           borderColor: isSelected
                             ? "#F2D58B"
                             : door.filled
                             ? cabinet.slotBorder
-                            : "rgba(255,249,237,0.26)",
+                            : "rgba(255,249,237,0.36)",
                         }}
-                        className={`group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border p-1 transition-all duration-150 ${
-                          door.filled ? "border-solid" : "border-dashed"
+                        className={`group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 p-1 transition-all duration-150 ${
+                          door.filled || isSelected ? "border-solid" : "border-dashed"
                         } ${
                           isSelected
-                            ? "scale-[1.03] shadow-[0_0_20px_rgba(242,213,139,0.42)] ring-2 ring-[#F2D58B]"
-                            : "hover:-translate-y-0.5 hover:border-[#F2D58B]/70"
+                            ? "scale-[1.04] shadow-[0_0_24px_rgba(242,213,139,0.5)] ring-2 ring-[#F2D58B]/80"
+                            : "hover:-translate-y-0.5 hover:border-[#F2D58B] hover:bg-white/10"
                         }`}
                       >
                         {door.filled ? (
@@ -723,17 +870,29 @@ export function FriendCalendarClient({ code }: { code: string }) {
                               </span>
                             )}
                           </>
-                        ) : (
+                        ) : isSelected ? (
                           <>
-                            <span
-                              className={`font-display text-lg font-bold sm:text-xl ${
-                                isSelected ? "text-[#F2D58B]" : "text-[#FFF9ED]/85"
-                              }`}
-                            >
+                            <img
+                              src={giftSrc}
+                              alt=""
+                              width={120}
+                              height={120}
+                              className="h-full w-full object-contain opacity-45 drop-shadow"
+                            />
+                            <span className="font-display pointer-events-none absolute top-1 left-1.5 z-10 text-sm font-bold text-[#F2D58B] drop-shadow">
                               {door.dayNumber}
                             </span>
-                            <span className="mt-0.5 text-[10px] font-semibold text-[#FFF9ED]/55">
-                              {isSelected ? "Selected" : "Open"}
+                            <span className="pointer-events-none absolute bottom-1 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#F2D58B] px-2 py-0.5 text-[10px] leading-none font-extrabold text-[#3E1E0B] shadow">
+                              ✎ Writing
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="font-display text-lg font-bold text-[#FFF9ED]/90 transition group-hover:text-[#F2D58B] sm:text-xl">
+                              {door.dayNumber}
+                            </span>
+                            <span className="mt-0.5 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#FFF9ED]/75 transition group-hover:bg-[#F2D58B]/20 group-hover:text-[#F2D58B]">
+                              + Fill
                             </span>
                           </>
                         )}

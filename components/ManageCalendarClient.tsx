@@ -7,6 +7,7 @@ import { BirthdayCake2D } from "@/components/BirthdayCake2D";
 import { GiftBoxVisual } from "@/components/GiftBoxVisual";
 import { trackEvent } from "@/lib/analytics";
 import { ALL_THEMES, STICKERS, WRAPS } from "@/lib/constants";
+import { CABINET_THEMES, getDoorGiftImage } from "@/lib/theme-visuals";
 
 interface ManagedDoor {
   dayNumber: number;
@@ -378,6 +379,7 @@ export function ManageCalendarClient({ token }: { token: string }) {
   }
 
   const themeObj = ALL_THEMES.find((t) => t.id === data.theme) || ALL_THEMES[0];
+  const cabinet = CABINET_THEMES[data.theme] || CABINET_THEMES.snowy;
   const isBirthday = data.scene === "birthday_wall" || data.scene === "birthday_countdown";
   const isBirthdayWall = data.scene === "birthday_wall";
   const firstReadyDoor = data.doors.find((d) => d.unlocked && d.filled && !d.opened);
@@ -395,115 +397,53 @@ export function ManageCalendarClient({ token }: { token: string }) {
   return (
     <div
       style={{ background: themeObj.heroBg }}
-      className={`min-h-[85vh] py-10 ${isBirthday ? "text-[#75435E]" : "text-[#FFF9ED]"}`}
+      className={`min-h-[85vh] py-8 ${isBirthday ? "text-[#75435E]" : "text-[#FFF9ED]"}`}
     >
-      <div className="site-container">
-        {/* Progress Center (PRD 26.14) */}
-        <div className="rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-6 text-[#443B36] shadow-2xl">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div>
-              <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">
-                {isBirthday ? "Birthday Reveal & Manager Center · Private" : "Organizer Progress Center · Private"}
-              </p>
-              <h1 className="font-display mt-1 text-2xl font-bold text-[#263044] sm:text-3xl">
-                {isBirthday
-                  ? `${data.ownerName}'s Birthday Surprise`
-                  : `${data.ownerName}'s Advent Calendar`}
-              </h1>
-              <p className="mt-1 text-sm text-[#4B5563]">
-                {isBirthdayWall ? (
-                  <>
-                    <strong>{data.progress.filledCount} birthday wishes received</strong> · Reveal
-                    date: {data.startDate} ({data.timezone})
-                  </>
-                ) : (
-                  <>
-                    <strong>
-                      {data.progress.filledCount} / {data.progress.totalDoors} letters received
-                    </strong>{" "}
-                    · {data.progress.emptyCount} open doors left · Timezone: {data.timezone}
-                  </>
-                )}
-              </p>
-            </div>
-
-            {!isBirthdayWall && firstReadyDoor ? (
-              <button
-                type="button"
-                onClick={() => openDoor(firstReadyDoor)}
-                className="btn-primary shrink-0"
-              >
-                <MailOpen className="h-4 w-4" />
-                Open Today&apos;s Letter (Day {firstReadyDoor.dayNumber})
-              </button>
-            ) : (
-              <button type="button" onClick={copyShareLink} className="btn-primary shrink-0">
-                {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                {copiedLink ? "Share Link Copied!" : "Copy Friend Share Link"}
-              </button>
-            )}
-          </div>
-
-          {!isBirthdayWall && (
-            <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#F4EBDD]">
-              <div
-                className="h-full rounded-full bg-[#237A57] transition-all"
-                style={{
-                  width: `${Math.round((data.progress.filledCount / data.progress.totalDoors) * 100)}%`,
-                }}
-              />
-            </div>
-          )}
-
-          {/* Share Controls */}
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E5D6BB] pt-4">
-            <button type="button" onClick={copyShareLink} className="btn-secondary !min-h-10 !text-xs">
-              {copiedLink ? <Check className="h-3.5 w-3.5 text-[#237A57]" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedLink ? "Copied Link" : "Copy Link"}
-            </button>
-            <button type="button" onClick={copyCode} className="btn-secondary !min-h-10 !text-xs">
-              {copiedCode ? <Check className="h-3.5 w-3.5 text-[#237A57]" /> : <Copy className="h-3.5 w-3.5" />}
-              Code: {data.code}
-            </button>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary !min-h-10 !text-xs no-underline"
-            >
-              WhatsApp
-            </a>
-            {typeof navigator !== "undefined" && "share" in navigator && (
-              <button type="button" onClick={nativeShare} className="btn-secondary !min-h-10 !text-xs">
-                <Share2 className="h-3.5 w-3.5" />
-                Share
-              </button>
-            )}
-            <Link href={`/s/${data.code}`} className="btn-secondary !min-h-10 !text-xs no-underline">
-              Open Friend View
-            </Link>
-            <button
-              type="button"
-              onClick={downloadIcsReminder}
-              className="btn-secondary !min-h-10 !text-xs"
-            >
-              <CalendarPlus className="h-3.5 w-3.5" />
-              Daily Reminder (.ics)
-            </button>
-          </div>
-        </div>
-
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {toast && (
           <div
             role="status"
-            className="mt-4 rounded-2xl border border-[#D8A746] bg-[#FFF3D9] px-4 py-3 text-sm font-semibold text-[#443B36]"
+            className="mb-5 rounded-2xl border border-[#D8A746] bg-[#FFF3D9] px-4 py-3 text-sm font-semibold text-[#443B36] shadow-md"
           >
             {toast}
           </div>
         )}
 
         {isBirthdayWall ? (
-          <div className="mt-7 space-y-6">
+          <div className="space-y-6">
+            <div className="rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-6 text-[#443B36] shadow-xl">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                <div>
+                  <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">
+                    Birthday Reveal &amp; Manager Center · Private
+                  </p>
+                  <h1 className="font-display mt-1 text-2xl font-bold text-[#263044] sm:text-3xl">
+                    {data.ownerName}&apos;s Birthday Surprise
+                  </h1>
+                  <p className="mt-1 text-sm text-[#4B5563]">
+                    <strong>{data.progress.filledCount} birthday wishes received</strong> · Reveal
+                    date: {data.startDate} ({data.timezone})
+                  </p>
+                </div>
+                <button type="button" onClick={copyShareLink} className="btn-primary shrink-0">
+                  {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copiedLink ? "Share Link Copied!" : "Copy Friend Share Link"}
+                </button>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E5D6BB] pt-4">
+                <button type="button" onClick={copyCode} className="btn-secondary !min-h-10 !text-xs">
+                  {copiedCode ? <Check className="h-3.5 w-3.5 text-[#237A57]" /> : <Copy className="h-3.5 w-3.5" />}
+                  Code: {data.code}
+                </button>
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary !min-h-10 !text-xs no-underline">
+                  WhatsApp
+                </a>
+                <Link href={`/s/${data.code}`} className="btn-secondary !min-h-10 !text-xs no-underline">
+                  Open Friend View
+                </Link>
+              </div>
+            </div>
+
             <BirthdayCake2D
               recipientName={data.ownerName}
               interactive={Boolean(data.wallUnlocked)}
@@ -588,99 +528,245 @@ export function ManageCalendarClient({ token }: { token: string }) {
             )}
           </div>
         ) : (
-          <div
-            className={
-              data.mode === 24
-                ? "mt-7 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6"
-                : "mt-7 grid grid-cols-3 gap-3.5 sm:grid-cols-4"
-            }
-          >
-            {data.doors.map((door, idx) => {
-              const isReady = door.unlocked && door.filled && !door.opened;
-              const bgClass = door.opened
-                ? "bg-[#237A57]"
-                : data.isGolden || door.wrapType === "gold_foil"
-                ? "bg-gradient-to-br from-[#F6DF98] via-[#D8A746] to-[#B5822E] ring-2 ring-[#F2D58B]"
-                : door.wrapType === "frosted"
-                ? "bg-gradient-to-br from-[#EAF4FF] via-[#B8D4EE] to-[#7CA7CF] ring-2 ring-white/70"
-                : door.wrapType === "northern_lights"
-                ? "bg-gradient-to-br from-[#17264D] via-[#267456] to-[#9664A1] ring-2 ring-[#8CE8D0]"
-                : isReady
-                ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45] ring-2 ring-[#F2D58B]"
-                : DOOR_COLORS[idx % DOOR_COLORS.length];
+          /* Left-Right Split Stage Matching Homepage Hero & Friend View */
+          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[1.65fr_1fr]">
+            {/* Left: Calendar Title + 3D Storybook Gift Cabinet */}
+            <div>
+              <h1
+                className="font-display m-0 text-3xl leading-[1.12] font-bold sm:text-[38px]"
+                style={!isBirthday ? { textShadow: "0 2px 14px rgba(10,16,34,0.45)" } : undefined}
+              >
+                {isBirthday
+                  ? `${data.ownerName}'s Birthday Countdown`
+                  : `${data.ownerName}'s Advent Calendar`}
+              </h1>
+              <p className={`mt-1 text-sm font-semibold ${isBirthday ? "text-[#C9547D]" : "text-[#F2D58B]"}`}>
+                {data.progress.filledCount} of {data.progress.totalDoors} doors filled ·{" "}
+                {data.progress.emptyCount} open · {data.timezone}
+              </p>
 
-              return (
-                <button
-                  key={door.dayNumber}
-                  type="button"
-                  onClick={() => openDoor(door)}
-                  className={`gift-door-tile ${bgClass} flex aspect-square cursor-pointer flex-col items-center justify-center p-2 text-center`}
+              <div
+                className={`${cabinet.frameClass} mt-4 rounded-[22px] p-4 sm:p-5`}
+                style={{ background: cabinet.boardBg }}
+                aria-label="Your advent calendar doors"
+              >
+                <div
+                  className={
+                    data.mode === 24
+                      ? "grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3"
+                      : "grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-3.5"
+                  }
                 >
-                  <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/60 bg-[#17264D]/85 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
-                    {door.dayNumber}
-                  </span>
-                  <span className="relative z-10 mt-1.5 inline-flex items-center gap-1 rounded bg-[#17264D]/85 px-2 py-0.5 text-[10px] font-bold text-[#FFF9ED]">
-                    {door.opened ? (
-                      "Opened"
-                    ) : isReady ? (
-                      <>
-                        <Gift className="h-3 w-3 text-[#F2D58B]" /> Ready!
-                      </>
-                    ) : door.filled ? (
-                      <>
-                        <Lock className="h-3 w-3" /> {door.unlockDate.slice(5)}
-                      </>
-                    ) : (
-                      "Empty"
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                  {data.doors.map((door) => {
+                    const isReady = door.unlocked && door.filled && !door.opened;
+                    const giftSrc = getDoorGiftImage(
+                      data.theme,
+                      door.dayNumber,
+                      data.mode,
+                      door.wrapType,
+                      data.isGolden
+                    );
 
-        {/* Make Your Calendar Golden Upgrade Card (Competitor 09-gold-owner.png pattern) */}
-        {!isBirthday && !data.isGolden && (
-          <div className="mt-8 rounded-[22px] border-2 border-[#D8A746] bg-gradient-to-b from-[#FFFBF0] to-[#FFF2CF] p-6 text-center text-[#443B36] shadow-xl">
-            <div className="mx-auto flex max-w-[200px] items-center justify-center gap-3">
-              <GiftBoxVisual wrap="gold_foil" dayLabel="1" size="sm" />
-              <GiftBoxVisual wrap="gold_foil" dayLabel="2" size="md" />
-              <GiftBoxVisual wrap="gold_foil" dayLabel="3" size="sm" />
+                    return (
+                      <button
+                        key={door.dayNumber}
+                        type="button"
+                        onClick={() => openDoor(door)}
+                        style={{
+                          background: door.filled ? cabinet.slotBg : "rgba(10,18,40,0.28)",
+                          borderColor: isReady
+                            ? "#F2D58B"
+                            : door.filled
+                            ? cabinet.slotBorder
+                            : "rgba(255,249,237,0.26)",
+                        }}
+                        className={`group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border p-1 transition-all duration-150 ${
+                          door.filled ? "border-solid" : "border-dashed"
+                        } ${
+                          isReady
+                            ? "shadow-[0_0_20px_rgba(242,213,139,0.42)] ring-2 ring-[#F2D58B] hover:scale-[1.04]"
+                            : "hover:-translate-y-0.5 hover:border-[#F2D58B]/70"
+                        }`}
+                      >
+                        {door.filled ? (
+                          <>
+                            <img
+                              src={giftSrc}
+                              alt={`Day ${door.dayNumber} gift`}
+                              width={130}
+                              height={130}
+                              className={`h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] transition-transform duration-150 group-hover:scale-105 ${
+                                door.opened ? "opacity-65" : ""
+                              }`}
+                            />
+                            <span className="font-display pointer-events-none absolute bottom-1 left-1/2 z-10 -translate-x-1/2 rounded-md border border-black/15 bg-[#FFF9ED] px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#263044] shadow">
+                              {door.dayNumber}
+                            </span>
+                            <span
+                              className={`pointer-events-none absolute top-1 right-1 z-10 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold shadow ${
+                                door.opened
+                                  ? "bg-[#237A57] text-white"
+                                  : isReady
+                                  ? "bg-[#F2D58B] text-[#4A2312]"
+                                  : "bg-[#0F1A38]/85 text-[#FFF9ED]"
+                              }`}
+                            >
+                              {door.opened ? (
+                                "Open"
+                              ) : isReady ? (
+                                "Ready!"
+                              ) : (
+                                <Lock className="h-2.5 w-2.5" />
+                              )}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="font-display text-lg font-bold text-[#FFF9ED]/85 sm:text-xl">
+                              {door.dayNumber}
+                            </span>
+                            <span className="mt-0.5 text-[10px] font-semibold text-[#FFF9ED]/50">
+                              Empty
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-            <h2 className="font-display mt-4 inline-flex items-center gap-1.5 text-2xl font-bold text-[#263044]">
-              <Sparkles className="h-5 w-5 text-[#D8A746]" />
-              Make your calendar golden
-            </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-sm text-[#4B5563]">
-              Every door turns to shimmering gold foil, and every morning opens with a golden reveal.
-              All your friends see it too.
-            </p>
-            <button
-              type="button"
-              disabled={upgradingGold}
-              onClick={startGoldenUpgrade}
-              className="btn-primary mt-4 !px-8"
-            >
-              {upgradingGold ? "Opening Stripe..." : "Make it golden · $7.99"}
-            </button>
-            <p className="mt-2 text-xs text-[#85818A]">
-              One-time Stripe payment · No account or subscription needed
-            </p>
+
+            {/* Right: Owner Share, Progress & Golden Upgrade Sidebar */}
+            <aside className="space-y-4 lg:sticky lg:top-20">
+              <div className="rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36] shadow-2xl sm:p-6">
+                <div className="rounded-xl border border-[#F4C2CD] bg-[#FFF1F4] p-3.5">
+                  <p className="font-display text-base font-bold text-[#263044]">
+                    {firstReadyDoor
+                      ? `Day ${firstReadyDoor.dayNumber} is ready to open!`
+                      : "Your calendar is ready!"}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+                    Send your link to friends so they can fill the doors. One door opens each day in{" "}
+                    {data.timezone}.
+                  </p>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#263044]">
+                    <span>
+                      {data.progress.filledCount} / {data.progress.totalDoors} doors filled
+                    </span>
+                    <span className="text-[#85818A]">{data.progress.emptyCount} still empty</span>
+                  </div>
+                  <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#F4EBDD]">
+                    <div
+                      className="h-full rounded-full bg-[#237A57] transition-all"
+                      style={{
+                        width: `${Math.round((data.progress.filledCount / data.progress.totalDoors) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Primary CTA */}
+                {firstReadyDoor ? (
+                  <button
+                    type="button"
+                    onClick={() => openDoor(firstReadyDoor)}
+                    className="btn-primary mt-4 w-full"
+                  >
+                    <MailOpen className="h-4 w-4" />
+                    Open Today&apos;s Letter (Day {firstReadyDoor.dayNumber})
+                  </button>
+                ) : (
+                  <button type="button" onClick={copyShareLink} className="btn-primary mt-4 w-full">
+                    {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    {copiedLink ? "Friend Link Copied!" : "Send my calendar to friends"}
+                  </button>
+                )}
+
+                {/* Quick Share Actions */}
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button type="button" onClick={copyShareLink} className="btn-secondary !min-h-10 !text-xs">
+                    {copiedLink ? <Check className="h-3.5 w-3.5 text-[#237A57]" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedLink ? "Copied!" : "Copy Link"}
+                  </button>
+                  <button type="button" onClick={copyCode} className="btn-secondary !min-h-10 !text-xs">
+                    {copiedCode ? <Check className="h-3.5 w-3.5 text-[#237A57]" /> : <Copy className="h-3.5 w-3.5" />}
+                    Code: {data.code}
+                  </button>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary !min-h-10 !text-xs no-underline"
+                  >
+                    WhatsApp
+                  </a>
+                  <Link href={`/s/${data.code}`} className="btn-secondary !min-h-10 !text-xs no-underline">
+                    Friend View
+                  </Link>
+                </div>
+
+                {typeof navigator !== "undefined" && "share" in navigator && (
+                  <button type="button" onClick={nativeShare} className="btn-secondary mt-2 !min-h-10 w-full !text-xs">
+                    <Share2 className="h-3.5 w-3.5" />
+                    Share via Device
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={downloadIcsReminder}
+                  className="btn-secondary mt-2 !min-h-10 w-full !text-xs"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5" />
+                  Remind me to open a door every day (.ics)
+                </button>
+
+                <div className="mt-4 flex items-center justify-between border-t border-[#E5D6BB] pt-3 text-[11px] text-[#85818A]">
+                  <span>Keep this URL private · 180d retention</span>
+                  <button
+                    type="button"
+                    onClick={handleDeleteCalendar}
+                    className="inline-flex items-center gap-1 font-semibold text-[#B4233C] hover:underline"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Delete
+                  </button>
+                </div>
+              </div>
+
+              {/* Make Your Calendar Golden Upgrade Card */}
+              {!isBirthday && !data.isGolden && (
+                <div className="rounded-[22px] border-2 border-[#D8A746] bg-gradient-to-b from-[#FFFBF0] to-[#FFF2CF] p-5 text-center text-[#443B36] shadow-xl">
+                  <div className="mx-auto flex max-w-[180px] items-center justify-center gap-2">
+                    <GiftBoxVisual wrap="gold_foil" dayLabel="1" size="sm" />
+                    <GiftBoxVisual wrap="gold_foil" dayLabel="2" size="md" />
+                    <GiftBoxVisual wrap="gold_foil" dayLabel="3" size="sm" />
+                  </div>
+                  <h2 className="font-display mt-3 inline-flex items-center gap-1.5 text-xl font-bold text-[#263044]">
+                    <Sparkles className="h-4 w-4 text-[#D8A746]" />
+                    Make your calendar golden
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+                    Every door turns to shimmering 24K gold foil for you and all your friends.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={upgradingGold}
+                    onClick={startGoldenUpgrade}
+                    className="btn-primary mt-3 !min-h-10 w-full !text-xs"
+                  >
+                    {upgradingGold ? "Opening Stripe..." : "Make it golden · $7.99"}
+                  </button>
+                </div>
+              )}
+            </aside>
           </div>
         )}
-
-        {/* Organizer Danger Zone */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#FFF9ED]/20 bg-[#0F1A38]/55 p-4 text-xs text-[#FFF9ED]/80">
-          <span>
-            Keep this page URL private. Your calendar and messages auto-expire 180 days after your
-            event ends.
-          </span>
-          <button type="button" onClick={handleDeleteCalendar} className="btn-danger !min-h-10 !text-xs">
-            <Trash2 className="h-3.5 w-3.5" />
-            Delete Calendar
-          </button>
-        </div>
       </div>
 
       {/* Envelope Unwrap & Letter Reveal Modal */}

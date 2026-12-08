@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Copy, Crown, ExternalLink, Lock, Sparkles } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { ALL_THEMES, type ThemeId } from "@/lib/constants";
@@ -36,7 +36,7 @@ const GIFT_IMG = {
 
 const THEME_VISUALS: Record<string, ThemeVisualPack> = {
   snowy: {
-    tagline: "Classic snowy night with twinkling fairy lights & storybook velvet gifts",
+    tagline: "Starlight midnight sky with warm fairy lights & storybook velvet gifts",
     backdropMode: "winter_lights",
     frameClass: "wood-frame",
     boardBg: "linear-gradient(180deg, #182C58 0%, #101E3E 100%)",
@@ -50,7 +50,7 @@ const THEME_VISUALS: Record<string, ThemeVisualPack> = {
     ],
   },
   gingerbread: {
-    tagline: "Warm gingerbread cabin glow with cozy velvet & 24K gold holiday gifts",
+    tagline: "Cozy fireside timber cabin with spiced amber & gilded velvet gifts",
     backdropMode: "winter_lights",
     frameClass: "wood-frame",
     boardBg: "linear-gradient(180deg, #432415 0%, #2A150C 100%)",
@@ -64,7 +64,7 @@ const THEME_VISUALS: Record<string, ThemeVisualPack> = {
     ],
   },
   candy: {
-    tagline: "Peppermint crimson velvet cabinet with bright festive storybook gifts",
+    tagline: "Deep winter berry velvet cabinet with rich festive ribbon gifts",
     backdropMode: "winter_lights",
     frameClass: "wood-frame",
     boardBg: "linear-gradient(180deg, #6E1A35 0%, #420D1F 100%)",
@@ -78,8 +78,8 @@ const THEME_VISUALS: Record<string, ThemeVisualPack> = {
     ],
   },
   royal_palace: {
-    badge: "IMPERIAL JEWELS",
-    tagline: "Ruby, emerald, amethyst & 24K mirror-gold velvet jewel cabinet — free edition",
+    badge: "GILDED EDITION",
+    tagline: "Ruby, emerald & 24K gilded velvet cabinet with golden sparkles",
     backdropMode: "royal_bokeh",
     frameClass: "royal-frame",
     boardBg: "linear-gradient(180deg, #250814 0%, #15040B 100%)",
@@ -93,8 +93,8 @@ const THEME_VISUALS: Record<string, ThemeVisualPack> = {
     ],
   },
   sugar_plum: {
-    badge: "SUGAR PLUM",
-    tagline: "Pink pearl, champagne & lilac velvet gifts with sugar sparkles — free edition",
+    badge: "PASTEL EDITION",
+    tagline: "Rose quartz, lilac & champagne velvet boxes with soft winter shimmer",
     backdropMode: "plum_bokeh",
     frameClass: "plum-frame",
     boardBg: "linear-gradient(180deg, #240A24 0%, #140516 100%)",
@@ -108,8 +108,8 @@ const THEME_VISUALS: Record<string, ThemeVisualPack> = {
     ],
   },
   aurora_night: {
-    badge: "NORTHERN LIGHTS",
-    tagline: "Arctic midnight sky with aurora teal, frosted winter & starry velvet wraps",
+    badge: "NORTHERN EDITION",
+    tagline: "Nordic midnight sky with frosted teal, sapphire & starry velvet gifts",
     backdropMode: "aurora_glow",
     frameClass: "aurora-frame",
     boardBg: "linear-gradient(180deg, #0D1D3B 0%, #071124 100%)",
@@ -492,81 +492,78 @@ export function HeroCreator({
                 />
               </div>
 
-              {/* All 6 Theme Styles (Matching Competitor Layout) */}
+              {/* Original 2x3 Visual Theme Swatch Selector */}
               <div className="mt-4">
-                <span className="mb-1.5 block text-xs font-bold text-[#4B5563]">Style</span>
-                <div className="grid grid-cols-3 gap-1.5">
+                <span className="mb-1.5 block text-xs font-bold tracking-wide text-[#4B5563] uppercase">
+                  Backdrop &amp; Mood
+                </span>
+                <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: "gingerbread", label: "Gingerbread" },
-                      { id: "snowy", label: "Snowy" },
-                      { id: "candy", label: "Candy cane" },
+                      {
+                        id: "snowy",
+                        label: "Starlight Eve",
+                        swatch: "linear-gradient(135deg, #17264D, #477CA4)",
+                      },
+                      {
+                        id: "gingerbread",
+                        label: "Fireside Lodge",
+                        swatch: "linear-gradient(135deg, #4A2B1D, #D8A746)",
+                      },
+                      {
+                        id: "candy",
+                        label: "Velvet Berry",
+                        swatch: "linear-gradient(135deg, #8F1D3A, #E45B73)",
+                      },
+                      {
+                        id: "aurora_night",
+                        label: "Nordic Glow",
+                        swatch: "linear-gradient(135deg, #0F274D, #2DB59B)",
+                      },
+                      {
+                        id: "royal_palace",
+                        label: "Crown Velvet",
+                        swatch: "linear-gradient(135deg, #4B1026, #D8A746)",
+                      },
+                      {
+                        id: "sugar_plum",
+                        label: "Rose Quartz",
+                        swatch: "linear-gradient(135deg, #6E2D5F, #F0A3CC)",
+                      },
                     ] as const
-                  ).map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setTheme(t.id)}
-                      className={`min-h-10 rounded-xl border-2 bg-white px-2 text-xs font-bold transition ${
-                        theme === t.id
-                          ? "border-[#B52D50] text-[#8F1D3A] shadow-sm"
-                          : "border-[#E5D6BB] text-[#443B36]"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
+                  ).map((t) => {
+                    const active = theme === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setTheme(t.id)}
+                        className={`flex min-h-11 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
+                          active
+                            ? "border-[#B52D50] bg-[#FFF2F4] text-[#7D1935] shadow-sm ring-1 ring-[#B52D50]/35"
+                            : "border-[#E5D6BB] bg-white text-[#263044] hover:border-[#C9B08A] hover:bg-[#FFFDF8]"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          style={{ background: t.swatch }}
+                          className="h-5 w-5 shrink-0 rounded-full border border-black/15 shadow-inner"
+                        />
+                        <span className="truncate text-xs font-bold">{t.label}</span>
+                        {active && <Check className="ml-auto h-3.5 w-3.5 shrink-0 text-[#B52D50]" />}
+                      </button>
+                    );
+                  })}
                 </div>
-
-                <div className="mt-2 grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setTheme("aurora_night")}
-                    className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 text-xs font-bold text-white transition ${
-                      theme === "aurora_night"
-                        ? "border-[#8CE8D0] ring-2 ring-[#8CE8D0]/40"
-                        : "border-transparent"
-                    }`}
-                    style={{ background: "linear-gradient(135deg, #162B5C, #1F5B6B)" }}
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-[#8CE8D0]" />
-                    Aurora Night
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTheme("royal_palace")}
-                    className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 text-xs font-bold text-white transition ${
-                      theme === "royal_palace"
-                        ? "border-[#F2D58B] ring-2 ring-[#F2D58B]/40"
-                        : "border-transparent"
-                    }`}
-                    style={{ background: "linear-gradient(135deg, #5A122C, #350B24)" }}
-                  >
-                    <Crown className="h-3.5 w-3.5 text-[#F2D58B]" />
-                    Royal Palace
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setTheme("sugar_plum")}
-                  className={`mt-1.5 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-xs font-bold text-white transition ${
-                    theme === "sugar_plum"
-                      ? "border-[#F6C9E4] ring-2 ring-[#F6C9E4]/45"
-                      : "border-transparent"
-                  }`}
-                  style={{ background: "linear-gradient(135deg, #7A2B66, #BC4D93)" }}
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#F9D6EB]" />
-                  Sugar Plum
-                </button>
 
                 <p className="mt-2 text-[11px] leading-snug text-[#4B5563]">{visual.tagline}</p>
               </div>
 
               {/* Direct 24 Doors / 12 Days Mode Selector */}
               <div className="mt-4">
-                <span className="mb-1.5 block text-xs font-bold text-[#4B5563]">Doors</span>
+                <span className="mb-1.5 block text-xs font-bold tracking-wide text-[#4B5563] uppercase">
+                  Countdown Length
+                </span>
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"

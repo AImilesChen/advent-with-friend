@@ -46,7 +46,7 @@ export const CATALOG: CatalogProduct[] = [
   {
     id: "upgrade_premium_theme",
     name: "Premium Theme Upgrade",
-    description: "One-time unlock for Aurora Night, Royal Palace, or Golden Christmas theme.",
+    description: "One-time unlock for Nordic Glow, Crown Velvet, or Golden Christmas theme.",
     priceCents: 499,
     priceDisplay: "$4.99",
     starsGranted: 0,

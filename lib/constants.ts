@@ -28,21 +28,21 @@ export interface ThemeMeta {
 export const FREE_THEMES: ThemeMeta[] = [
   {
     id: "snowy",
-    name: "Snowy",
+    name: "Starlight Eve",
     badge: "Free",
     swatch: "linear-gradient(135deg, #17264D, #477CA4)",
     heroBg: "linear-gradient(180deg, #17264D 0%, #203463 68%, #263D70 100%)",
   },
   {
     id: "gingerbread",
-    name: "Gingerbread",
+    name: "Fireside Lodge",
     badge: "Free",
     swatch: "linear-gradient(135deg, #4A2B1D, #D8A746)",
     heroBg: "linear-gradient(180deg, #2D1B14 0%, #4A2B1D 68%, #5D3725 100%)",
   },
   {
     id: "candy",
-    name: "Candy Cane",
+    name: "Velvet Berry",
     badge: "Free",
     swatch: "linear-gradient(135deg, #B52D50, #F66A80)",
     heroBg: "linear-gradient(180deg, #3C1628 0%, #59203A 68%, #702948 100%)",
@@ -76,7 +76,7 @@ export const BIRTHDAY_THEMES: ThemeMeta[] = [
 export const PREMIUM_THEMES: ThemeMeta[] = [
   {
     id: "aurora_night",
-    name: "Aurora Night",
+    name: "Nordic Glow",
     badge: "Free Edition",
     swatch: "linear-gradient(135deg, #10203F, #1F6F6B, #6E4998)",
     heroBg:
@@ -85,7 +85,7 @@ export const PREMIUM_THEMES: ThemeMeta[] = [
   },
   {
     id: "royal_palace",
-    name: "Royal Palace",
+    name: "Crown Velvet",
     badge: "Free Edition",
     swatch: "linear-gradient(135deg, #4B1328, #8A2440, #D8A746)",
     heroBg:
@@ -94,7 +94,7 @@ export const PREMIUM_THEMES: ThemeMeta[] = [
   },
   {
     id: "sugar_plum",
-    name: "Sugar Plum",
+    name: "Rose Quartz",
     badge: "Free Edition",
     swatch: "linear-gradient(135deg, #6E2D5F, #B34D8F, #F3C4DF)",
     heroBg:

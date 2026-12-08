@@ -37,6 +37,9 @@ export function Header() {
           <Link href="/pricing" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
             Pricing
           </Link>
+          <Link href="/community" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
+            Community
+          </Link>
           <Link href="/help" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
             Help
           </Link>
@@ -73,6 +76,12 @@ export function Header() {
             </Link>
             <Link href="/pricing" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
               Pricing
+            </Link>
+            <Link href="/community" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
+              Questions &amp; Community
+            </Link>
+            <Link href="/support" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
+              Private Support
             </Link>
             <Link href="/help" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
               Help Center

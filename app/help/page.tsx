@@ -53,6 +53,12 @@ export default function HelpPage() {
               . We respond within 30 days (usually within 48 hours).
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/support" className="btn-primary !min-h-10 !px-4 !text-xs no-underline">
+                Open Private Support Ticket
+              </Link>
+              <Link href="/community" className="btn-secondary !min-h-10 !text-xs no-underline">
+                Questions &amp; Ideas Community
+              </Link>
               <Link href="/refund-policy" className="btn-secondary !min-h-10 !text-xs no-underline">
                 Refund Policy
               </Link>

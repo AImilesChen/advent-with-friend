@@ -12,7 +12,7 @@ export default async function PaymentSuccessPage({
   searchParams: Promise<{ return?: string }>;
 }) {
   const { return: returnPath } = await searchParams;
-  const safeReturn = returnPath && returnPath.startsWith("/") ? returnPath : "/shop";
+  const safeReturn = returnPath && returnPath.startsWith("/") ? returnPath : "/";
 
   return (
     <section className="bg-[#FFF9ED] py-20 text-[#443B36]">

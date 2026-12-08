@@ -111,8 +111,8 @@ export function PurchaseHistoryClient() {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/shop" className="btn-primary no-underline">
-            Visit Stars Shop
+          <Link href="/pricing" className="btn-primary no-underline">
+            View Pricing &amp; Create Calendar
           </Link>
           <Link href="/support" className="btn-secondary no-underline">
             Request a Refund (14-Day Policy)

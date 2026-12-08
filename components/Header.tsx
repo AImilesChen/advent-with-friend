@@ -34,9 +34,6 @@ export function Header() {
           <Link href="/how-it-works" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
             How It Works
           </Link>
-          <Link href="/shop" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
-            Shop
-          </Link>
           <Link href="/pricing" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
             Pricing
           </Link>
@@ -76,9 +73,6 @@ export function Header() {
             </Link>
             <Link href="/how-it-works" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
               How It Works
-            </Link>
-            <Link href="/shop" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
-              Stars &amp; Gift Shop
             </Link>
             <Link href="/pricing" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
               Pricing

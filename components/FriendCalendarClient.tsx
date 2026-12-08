@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Lock, Mail, Trash2, X } from "lucide-react";
+import { Check, Lock, Mail, Star, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { StarsTopUpModal } from "@/components/StarsTopUpModal";
 import { trackEvent } from "@/lib/analytics";
 import { ALL_THEMES, MAX_MESSAGE_LENGTH, STICKERS, WRAPS } from "@/lib/constants";
 
@@ -83,6 +84,8 @@ export function FriendCalendarClient({ code }: { code: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [starsBalance, setStarsBalance] = useState(0);
+  const [topUpOpen, setTopUpOpen] = useState(false);
 
   const loadCalendar = useCallback(
     async (tok: string) => {
@@ -110,6 +113,13 @@ export function FriendCalendarClient({ code }: { code: string }) {
     const tok = getOrCreateVisitorToken();
     setVisitorToken(tok);
     loadCalendar(tok);
+    fetch("/api/buyer/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        const bal = (d as { starsBalance?: number }).starsBalance;
+        if (typeof bal === "number") setStarsBalance(bal);
+      })
+      .catch(() => {});
   }, [loadCalendar]);
 
   // Auto-save draft per calendar+door so users never lose text
@@ -587,9 +597,22 @@ export function FriendCalendarClient({ code }: { code: string }) {
                 </div>
 
                 <div>
-                  <span className="mb-1.5 block text-xs font-bold text-[#263044]">
-                    Envelope Wrap
-                  </span>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#263044]">Envelope Wrap</span>
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF1FA] px-2 py-0.5 font-bold text-[#315D91]">
+                        <Star className="h-3 w-3 fill-[#D8A746] text-[#D8A746]" />
+                        {starsBalance}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setTopUpOpen(true)}
+                        className="font-bold text-[#B52D50] underline"
+                      >
+                        + Get more
+                      </button>
+                    </div>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     {WRAPS.map((w) => (
                       <button
@@ -601,23 +624,31 @@ export function FriendCalendarClient({ code }: { code: string }) {
                         }`}
                       >
                         <div className="text-xs font-bold text-[#263044]">{w.label}</div>
-                        <div className="text-[11px] font-semibold text-[#237A57]">{w.badge}</div>
+                        <div className="text-[11px] font-semibold text-[#237A57]">
+                          {w.stars === 0 ? "Free" : `${w.stars} Stars`}
+                        </div>
                       </button>
                     ))}
                   </div>
-                  {selectedWrap !== "classic" && (
-                    <p className="mt-2 rounded-xl bg-[#FFF3D9] px-3 py-2 text-xs text-[#A96B16]">
-                      Special wraps redeem Stars from your balance. Need Stars?{" "}
-                      <Link href="/shop" className="font-bold underline">
-                        Visit the Stars Shop
-                      </Link>{" "}
-                      or{" "}
-                      <Link href="/recover-purchase" className="font-bold underline">
-                        Restore by Email
-                      </Link>
-                      —your draft is saved!
-                    </p>
-                  )}
+                  {(() => {
+                    const chosen = WRAPS.find((w) => w.id === selectedWrap);
+                    if (!chosen || chosen.stars === 0 || starsBalance >= chosen.stars) return null;
+                    const diff = chosen.stars - starsBalance;
+                    return (
+                      <p className="mt-2 rounded-xl bg-[#FFF3D9] px-3 py-2 text-xs text-[#A96B16]">
+                        You need <strong>{diff} more Stars</strong> for {chosen.label}. Your draft
+                        is saved—{" "}
+                        <button
+                          type="button"
+                          onClick={() => setTopUpOpen(true)}
+                          className="font-bold text-[#B52D50] underline"
+                        >
+                          Get more Stars
+                        </button>{" "}
+                        or switch to Classic (Free).
+                      </p>
+                    );
+                  })()}
                 </div>
 
                 {!isAnonymous && (
@@ -660,6 +691,20 @@ export function FriendCalendarClient({ code }: { code: string }) {
           </div>
         </div>
       )}
+
+      <StarsTopUpModal
+        open={topUpOpen}
+        onClose={() => setTopUpOpen(false)}
+        contextTitle={`Wrap your note in ${
+          WRAPS.find((w) => w.id === selectedWrap)?.label || "a Special Wrap"
+        }`}
+        shortfall={Math.max(
+          0,
+          (WRAPS.find((w) => w.id === selectedWrap)?.stars || 0) - starsBalance
+        )}
+        eventCode={data.code}
+        returnPath={`/s/${data.code}`}
+      />
     </div>
   );
 }

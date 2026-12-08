@@ -85,6 +85,35 @@ export function ManageCalendarClient({ token }: { token: string }) {
   const [toast, setToast] = useState<string | null>(null);
   const [deletedEvent, setDeletedEvent] = useState(false);
   const [candlesBlown, setCandlesBlown] = useState(false);
+  const [upgradingGold, setUpgradingGold] = useState(false);
+
+  const startGoldenUpgrade = async () => {
+    if (!data) return;
+    setUpgradingGold(true);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: "upgrade_golden_calendar",
+          eventCode: data.code,
+          returnPath: `/manage/${token}`,
+        }),
+      });
+      const json = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !json.url) {
+        setToast(json.error || "Could not start Stripe Checkout right now.");
+        setTimeout(() => setToast(null), 4000);
+        return;
+      }
+      window.location.href = json.url;
+    } catch {
+      setToast("Network error starting checkout. Please retry.");
+      setTimeout(() => setToast(null), 3500);
+    } finally {
+      setUpgradingGold(false);
+    }
+  };
 
   const loadDashboard = useCallback(
     async (pinValue: string) => {
@@ -416,6 +445,17 @@ export function ManageCalendarClient({ token }: { token: string }) {
             <Link href={`/s/${data.code}`} className="btn-secondary !min-h-10 !text-xs no-underline">
               Open Friend View
             </Link>
+            {!isBirthday && (
+              <button
+                type="button"
+                disabled={upgradingGold}
+                onClick={startGoldenUpgrade}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#D8A746] bg-[#FFF3D9] px-3.5 text-xs font-bold text-[#A96B16] transition hover:brightness-95"
+              >
+                <Gift className="h-3.5 w-3.5" />
+                {upgradingGold ? "Opening Stripe..." : "Upgrade to Golden Calendar ($7.99)"}
+              </button>
+            )}
           </div>
         </div>
 

@@ -64,7 +64,7 @@ body {
 
 .site-container {
   width: 100%;
-  max-width: 1060px;
+  max-width: 1140px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
@@ -76,6 +76,29 @@ body {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
+}
+
+.wood-frame {
+  border: 6px solid #7C4F2B;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.45),
+    0 18px 38px rgba(8, 14, 30, 0.48),
+    0 0 0 1px rgba(242, 213, 139, 0.35);
+}
+
+.gift-pattern-dots {
+  background-image: radial-gradient(rgba(255, 249, 237, 0.22) 1.5px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+
+.gift-pattern-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 249, 237, 0.14) 0px,
+    rgba(255, 249, 237, 0.14) 4px,
+    transparent 4px,
+    transparent 9px
+  );
 }
 
 .btn-primary {

@@ -1,20 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Copy, ExternalLink, Lock, Sparkles } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { FREE_THEMES, type ThemeId } from "@/lib/constants";
 
 const DOOR_COLORS = [
-  "bg-[#B52D50]",
-  "bg-[#267456]",
-  "bg-[#477CA4]",
-  "bg-[#9664A1]",
-  "bg-[#B52D50]",
-  "bg-[#267456]",
+  { bg: "bg-[#B52D50]", pattern: "gift-pattern-dots" },
+  { bg: "bg-[#267456]", pattern: "gift-pattern-stripes" },
+  { bg: "bg-[#477CA4]", pattern: "gift-pattern-dots" },
+  { bg: "bg-[#8D5B9E]", pattern: "gift-pattern-stripes" },
+  { bg: "bg-[#C93B5B]", pattern: "gift-pattern-dots" },
+  { bg: "bg-[#D8A746]", pattern: "gift-pattern-stripes" },
 ];
 const SAMPLE_FILLED = new Set([1, 3, 7, 12, 18, 24]);
+
+const BOARD_BACKING: Record<ThemeId, string> = {
+  snowy: "bg-[#192D58]",
+  gingerbread: "bg-[#442516]",
+  candy: "bg-[#6E1A32]",
+  aurora_night: "bg-[#163640]",
+  royal_palace: "bg-[#3C193B]",
+  golden_christmas: "bg-[#4D3414]",
+  birthday_dream: "bg-[#75435E]",
+  champagne_glow: "bg-[#40352F]",
+  lavender_party: "bg-[#4E3866]",
+};
 
 interface CreatedResult {
   code: string;
@@ -24,9 +36,24 @@ interface CreatedResult {
   managePath: string;
 }
 
+const FAIRY_LIGHTS = [
+  { x: "5%", color: "#F2D58B" },
+  { x: "13%", color: "#F66A80" },
+  { x: "21%", color: "#5BD6A3" },
+  { x: "29%", color: "#7CC4FA" },
+  { x: "37%", color: "#F2D58B" },
+  { x: "45%", color: "#D8B8E8" },
+  { x: "53%", color: "#F66A80" },
+  { x: "61%", color: "#F2D58B" },
+  { x: "69%", color: "#5BD6A3" },
+  { x: "77%", color: "#7CC4FA" },
+  { x: "85%", color: "#F66A80" },
+  { x: "93%", color: "#F2D58B" },
+];
+
 export function HeroCreator({
   defaultHeading = "Advent With Friends",
-  defaultSubhead = "Create a free 24-door advent calendar, share one link, and let friends secretly fill each day until Christmas.",
+  defaultSubhead = "24 gifts for your friends to fill · free, no signup, unlocks daily",
 }: {
   defaultHeading?: string;
   defaultSubhead?: string;
@@ -126,62 +153,129 @@ export function HeroCreator({
     <section
       id="top"
       style={{ background: currentTheme.heroBg }}
-      className="relative overflow-hidden py-5 text-[#FFF9ED] transition-all duration-200 sm:py-7"
+      className="relative flex min-h-[calc(100vh-64px)] flex-col justify-between overflow-hidden pt-8 pb-6 text-[#FFF9ED] transition-all duration-300"
     >
+      {/* Layer 1: Top Glowing Fairy Lights String (PRD 26.3.1) */}
+      <div className="pointer-events-none absolute top-0 right-0 left-0 h-10 overflow-hidden" aria-hidden="true">
+        <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="h-8 w-full opacity-55">
+          <path
+            d="M0 4 Q150 26 300 8 T600 10 T900 8 T1200 4"
+            fill="none"
+            stroke="#D8A746"
+            strokeWidth="1.5"
+          />
+        </svg>
+        {FAIRY_LIGHTS.map((bulb, i) => (
+          <span
+            key={i}
+            style={{
+              left: bulb.x,
+              top: i % 2 === 0 ? "11px" : "16px",
+              background: bulb.color,
+              boxShadow: `0 0 12px 3px ${bulb.color}`,
+            }}
+            className="absolute h-2.5 w-2.5 rounded-full opacity-90"
+          />
+        ))}
+      </div>
+
+      {/* Layer 2: Starry Night & Soft Snow Dots */}
       <div className="hero-snow-dots pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="site-container relative z-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.68fr_1fr]">
-        {/* Left ~63%: Compact Heading + Larger 6x4 Interactive Gift Door Preview */}
+
+      {/* Layer 3: Winter Mountains, Snow Hills & Pine Trees Scenery at Bottom (PRD 26.3.1) */}
+      <svg
+        viewBox="0 0 1440 220"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 h-32 w-full sm:h-44"
+      >
+        {/* Distant mountains */}
+        <path
+          d="M0 165 L190 78 L370 145 L580 62 L810 140 L1050 70 L1270 132 L1440 86 L1440 220 L0 220 Z"
+          fill="#263D70"
+          opacity="0.58"
+        />
+        {/* Mid-ground rolling snow hills */}
+        <path
+          d="M0 185 Q320 132 680 176 T1440 164 L1440 220 L0 220 Z"
+          fill="#DCE6F2"
+          opacity="0.22"
+        />
+        <path
+          d="M0 202 Q420 168 860 198 T1440 186 L1440 220 L0 220 Z"
+          fill="#EAF0F8"
+          opacity="0.32"
+        />
+        {/* Left & right foreground pine trees */}
+        <g fill="#174D3D" opacity="0.88">
+          <polygon points="48,215 78,128 108,215" />
+          <polygon points="94,218 118,150 142,218" fill="#267456" />
+          <polygon points="1310,218 1336,144 1362,218" fill="#267456" />
+          <polygon points="1352,216 1384,122 1416,216" />
+        </g>
+      </svg>
+
+      {/* Main Content Stage */}
+      <div className="site-container relative z-10 my-auto grid grid-cols-1 items-center gap-8 py-4 lg:grid-cols-[1.58fr_1fr]">
+        {/* Left ~62%: Bold Festive Title + Wooden-Framed 24-Door Gift Board */}
         <div>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="font-display m-0 text-2xl leading-tight font-bold tracking-tight text-[#FFF9ED] sm:text-[28px]">
-              {defaultHeading}
-            </h1>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide text-[#F2D58B] uppercase">
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Free · No Signup
-            </span>
-          </div>
-          <p className="mt-1 max-w-[600px] text-[13.5px] leading-snug text-[#FFF9ED]/85">
+          <h1
+            className="font-display m-0 text-3xl leading-[1.1] font-bold tracking-tight text-[#FFF9ED] sm:text-[42px]"
+            style={{ textShadow: "0 2px 14px rgba(10,16,34,0.45)" }}
+          >
+            {defaultHeading}
+          </h1>
+          <p className="mt-2 text-base font-semibold text-[#F2D58B] sm:text-[17px]">
             {defaultSubhead}
           </p>
 
           <div
-            className="mt-3.5 rounded-[20px] border border-[#F2D58B]/28 bg-[#0F1A38]/48 p-4"
+            className={`wood-frame mt-4 rounded-[22px] p-4 sm:p-5 ${
+              BOARD_BACKING[theme] || "bg-[#192D58]"
+            }`}
             aria-label="Interactive calendar preview"
           >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#FFF9ED]/85">
-              <strong className="font-display text-sm text-[#FFF9ED]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#FFF9ED]/90">
+              <strong className="font-display text-base text-[#FFF9ED]">
                 {displayName}&apos;s Advent Calendar
               </strong>
-              <span>
-                Live Preview · {currentTheme.name} · {mode} Doors
+              <span className="rounded-full bg-black/25 px-2.5 py-0.5 font-semibold text-[#F2D58B]">
+                {currentTheme.name} · {mode} Doors
               </span>
             </div>
 
             <div
               className={
                 mode === 24
-                  ? "grid grid-cols-4 gap-2.5 sm:grid-cols-6"
-                  : "grid grid-cols-3 gap-3 sm:grid-cols-4"
+                  ? "grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3"
+                  : "grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-3.5"
               }
             >
               {Array.from({ length: mode }, (_, idx) => {
                 const day = idx + 1;
                 const isLast = day === mode;
-                const colorClass = isLast
-                  ? "bg-gradient-to-br from-[#D8A746] to-[#B58B45]"
-                  : DOOR_COLORS[idx % DOOR_COLORS.length];
+                const palette = DOOR_COLORS[idx % DOOR_COLORS.length];
                 const isSampleFilled = SAMPLE_FILLED.has(day);
                 return (
                   <div
                     key={day}
-                    className={`gift-door-tile ${colorClass} flex aspect-square flex-col items-center justify-center`}
+                    className={`gift-door-tile ${
+                      isLast
+                        ? "bg-gradient-to-br from-[#F6DF98] via-[#D8A746] to-[#B5822E]"
+                        : `${palette.bg} ${palette.pattern}`
+                    } flex aspect-square flex-col items-center justify-center`}
                   >
-                    <span className="font-display relative z-10 rounded-full border border-[#F2D58B]/65 bg-[#17264D]/82 px-2.5 py-0.5 text-base font-bold text-[#FFF9ED]">
+                    {/* Tiny festive bow accent on top */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1 left-1/2 z-10 h-2 w-5 -translate-x-1/2 rounded-full bg-[#F2D58B]/90 shadow-sm"
+                    />
+                    {/* Cream paper day tag */}
+                    <span className="font-display relative z-10 rounded-md border border-[#E5D6BB] bg-[#FFF9ED] px-2.5 py-0.5 text-base font-bold text-[#263044] shadow">
                       {day}
                     </span>
                     {isSampleFilled && (
-                      <span className="relative z-10 mt-1 rounded bg-[#17264D]/88 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#F2D58B] uppercase">
+                      <span className="relative z-10 mt-1 rounded bg-[#17264D]/90 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#F2D58B] uppercase">
                         Filled
                       </span>
                     )}
@@ -192,10 +286,10 @@ export function HeroCreator({
           </div>
         </div>
 
-        {/* Right 40%: Warm Paper Create Form (or Creation Success Card) */}
+        {/* Right ~38%: Warm Paper Create Form */}
         <aside
           id="create-form"
-          className="rounded-[20px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36] shadow-2xl sm:p-6"
+          className="rounded-[22px] border-2 border-[#E5D6BB] bg-[#FFF9ED] p-6 text-[#443B36] shadow-2xl"
           aria-label="Create your calendar form"
         >
           {created ? (
@@ -227,7 +321,11 @@ export function HeroCreator({
                       onClick={copyShare}
                       className="btn-secondary !min-h-10 !px-3.5 !text-xs"
                     >
-                      {copiedShare ? <Check className="h-4 w-4 text-[#237A57]" /> : <Copy className="h-4 w-4" />}
+                      {copiedShare ? (
+                        <Check className="h-4 w-4 text-[#237A57]" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
                       {copiedShare ? "Copied!" : "Copy Share Link"}
                     </button>
                     <Link
@@ -260,14 +358,13 @@ export function HeroCreator({
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate>
-              <h2 className="font-display m-0 text-[22px] font-bold text-[#263044]">
+              <h2 className="font-display m-0 text-2xl font-bold text-[#263044]">
                 Create Your Calendar
               </h2>
-              <p className="mt-1 mb-4 text-xs text-[#4B5563]">
+              <p className="mt-1 mb-4 text-sm text-[#4B5563]">
                 Share one link—friends drop secret notes with zero signup.
               </p>
 
-              {/* Honeypot anti-bot field */}
               <input
                 type="text"
                 name="website"
@@ -279,8 +376,8 @@ export function HeroCreator({
                 aria-hidden="true"
               />
 
-              <div className="mb-3.5">
-                <label htmlFor="ownerName" className="mb-1.5 block text-xs font-bold text-[#263044]">
+              <div className="mb-4">
+                <label htmlFor="ownerName" className="mb-1.5 block text-sm font-bold text-[#263044]">
                   Your Name
                 </label>
                 <input
@@ -291,12 +388,12 @@ export function HeroCreator({
                   placeholder="e.g. Emma"
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
-                  className="min-h-[46px] w-full rounded-xl border border-[#E5D6BB] bg-white px-3.5 py-2.5 text-base text-[#443B36] placeholder:text-[#9A938B] focus:border-[#B58B45] focus:ring-2 focus:ring-[#D8A746]/25 focus:outline-none"
+                  className="min-h-[48px] w-full rounded-xl border border-[#E5D6BB] bg-white px-4 py-2.5 text-base text-[#443B36] placeholder:text-[#9A938B] focus:border-[#B58B45] focus:ring-2 focus:ring-[#D8A746]/25 focus:outline-none"
                 />
               </div>
 
-              <div className="mb-3.5">
-                <span className="mb-1.5 block text-xs font-bold text-[#263044]">Calendar Mode</span>
+              <div className="mb-4">
+                <span className="mb-1.5 block text-sm font-bold text-[#263044]">Calendar Mode</span>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -324,8 +421,8 @@ export function HeroCreator({
               </div>
 
               {mode === 12 && (
-                <div className="mb-3.5">
-                  <label htmlFor="startDate" className="mb-1.5 block text-xs font-bold text-[#263044]">
+                <div className="mb-4">
+                  <label htmlFor="startDate" className="mb-1.5 block text-sm font-bold text-[#263044]">
                     Start Date (12-Day Countdown)
                   </label>
                   <input
@@ -338,8 +435,8 @@ export function HeroCreator({
                 </div>
               )}
 
-              <div className="mb-3.5">
-                <span className="mb-1.5 block text-xs font-bold text-[#263044]">Choose a Theme</span>
+              <div className="mb-4">
+                <span className="mb-1.5 block text-sm font-bold text-[#263044]">Choose a Theme</span>
                 <div className="grid grid-cols-3 gap-2">
                   {FREE_THEMES.map((t) => (
                     <button
@@ -364,7 +461,7 @@ export function HeroCreator({
               </div>
 
               <div className="mb-4">
-                <label htmlFor="organizerPin" className="mb-1.5 block text-xs font-bold text-[#263044]">
+                <label htmlFor="organizerPin" className="mb-1.5 block text-sm font-bold text-[#263044]">
                   Organizer PIN <span className="font-normal text-[#85818A]">(Optional)</span>
                 </label>
                 <input
@@ -400,6 +497,17 @@ export function HeroCreator({
             </form>
           )}
         </aside>
+      </div>
+
+      {/* Subtle Scroll Cue Anchored Above Snow Hills */}
+      <div className="relative z-10 mt-3 flex justify-center">
+        <a
+          href="#how-it-works"
+          className="inline-flex items-center gap-1 rounded-full border border-[#FFF9ED]/25 bg-[#17264D]/65 px-4 py-1.5 text-xs font-semibold text-[#FFF9ED]/90 backdrop-blur-sm transition hover:bg-[#17264D]/85"
+        >
+          How it works
+          <ChevronDown className="h-3.5 w-3.5" />
+        </a>
       </div>
     </section>
   );

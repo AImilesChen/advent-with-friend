@@ -79,25 +79,58 @@ body {
 }
 
 .wood-frame {
-  border: 6px solid #7C4F2B;
+  border: 7px solid #7C4F2B;
   box-shadow:
-    inset 0 2px 8px rgba(0, 0, 0, 0.45),
-    0 18px 38px rgba(8, 14, 30, 0.48),
+    inset 0 3px 12px rgba(0, 0, 0, 0.52),
+    0 20px 42px rgba(8, 14, 30, 0.55),
     0 0 0 1px rgba(242, 213, 139, 0.35);
 }
 
+.royal-frame {
+  border: 3px solid #E8C77B;
+  box-shadow:
+    inset 0 0 24px rgba(216, 167, 70, 0.2),
+    0 0 28px rgba(232, 199, 123, 0.42),
+    0 20px 44px rgba(14, 4, 10, 0.65);
+}
+
+.plum-frame {
+  border: 3px solid #F6C9E4;
+  box-shadow:
+    inset 0 0 24px rgba(246, 201, 228, 0.22),
+    0 0 30px rgba(236, 145, 197, 0.42),
+    0 20px 44px rgba(22, 6, 24, 0.62);
+}
+
+.aurora-frame {
+  border: 3px solid #8CE8D0;
+  box-shadow:
+    inset 0 0 24px rgba(140, 232, 208, 0.18),
+    0 0 28px rgba(84, 214, 188, 0.35),
+    0 20px 44px rgba(6, 12, 30, 0.65);
+}
+
 .gift-pattern-dots {
-  background-image: radial-gradient(rgba(255, 249, 237, 0.22) 1.5px, transparent 1.5px);
-  background-size: 10px 10px;
+  background-image: radial-gradient(rgba(255, 249, 237, 0.28) 1.5px, transparent 1.5px);
+  background-size: 9px 9px;
 }
 
 .gift-pattern-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 249, 237, 0.14) 0px,
-    rgba(255, 249, 237, 0.14) 4px,
-    transparent 4px,
-    transparent 9px
+    rgba(255, 249, 237, 0.18) 0px,
+    rgba(255, 249, 237, 0.18) 3.5px,
+    transparent 3.5px,
+    transparent 8.5px
+  );
+}
+
+.gift-foil-gloss {
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    rgba(0, 0, 0, 0.18) 100%
   );
 }
 

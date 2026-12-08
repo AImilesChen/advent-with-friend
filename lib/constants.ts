@@ -8,6 +8,7 @@ export type ThemeId =
   | "candy"
   | "aurora_night"
   | "royal_palace"
+  | "sugar_plum"
   | "golden_christmas"
   | "birthday_dream"
   | "champagne_glow"
@@ -76,26 +77,29 @@ export const PREMIUM_THEMES: ThemeMeta[] = [
   {
     id: "aurora_night",
     name: "Aurora Night",
-    badge: "$4.99 / 20★",
-    swatch: "linear-gradient(135deg, #10203F, #267456, #9664A1)",
-    heroBg: "linear-gradient(180deg, #0E1B36 0%, #173F42 60%, #3E2A58 100%)",
-    isPremium: true,
+    badge: "Free Edition",
+    swatch: "linear-gradient(135deg, #10203F, #1F6F6B, #6E4998)",
+    heroBg:
+      "radial-gradient(ellipse at 25% 15%, rgba(62, 214, 178, 0.34), transparent 52%), radial-gradient(ellipse at 78% 22%, rgba(154, 102, 224, 0.32), transparent 50%), linear-gradient(180deg, #0A1430 0%, #102446 58%, #152E52 100%)",
+    isPremium: false,
   },
   {
     id: "royal_palace",
     name: "Royal Palace",
-    badge: "$4.99 / 20★",
-    swatch: "linear-gradient(135deg, #2B173D, #702C43, #D8A746)",
-    heroBg: "linear-gradient(180deg, #241333 0%, #4E1F3A 68%, #6B2A48 100%)",
-    isPremium: true,
+    badge: "Free Edition",
+    swatch: "linear-gradient(135deg, #4B1328, #8A2440, #D8A746)",
+    heroBg:
+      "radial-gradient(circle at 22% 28%, rgba(216, 167, 70, 0.22), transparent 36%), radial-gradient(circle at 82% 25%, rgba(242, 213, 139, 0.16), transparent 34%), radial-gradient(ellipse at 50% 0%, #7C223B 0%, #431122 52%, #240914 100%)",
+    isPremium: false,
   },
   {
-    id: "golden_christmas",
-    name: "Golden Christmas",
-    badge: "$4.99 / 20★",
-    swatch: "linear-gradient(135deg, #3D2B14, #B58B45, #F2D58B)",
-    heroBg: "linear-gradient(180deg, #2B1E0E 0%, #4E3617 68%, #6D4C1E 100%)",
-    isPremium: true,
+    id: "sugar_plum",
+    name: "Sugar Plum",
+    badge: "Free Edition",
+    swatch: "linear-gradient(135deg, #6E2D5F, #B34D8F, #F3C4DF)",
+    heroBg:
+      "radial-gradient(circle at 20% 22%, rgba(244, 178, 218, 0.28), transparent 40%), radial-gradient(circle at 80% 30%, rgba(182, 128, 226, 0.24), transparent 42%), linear-gradient(180deg, #5A244E 0%, #3F1739 58%, #280E27 100%)",
+    isPremium: false,
   },
 ];
 

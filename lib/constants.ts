@@ -102,14 +102,14 @@ export const PREMIUM_THEMES: ThemeMeta[] = [
 export const ALL_THEMES: ThemeMeta[] = [...FREE_THEMES, ...PREMIUM_THEMES, ...BIRTHDAY_THEMES];
 
 export const STICKERS = [
-  { id: "heart", label: "Heart", src: "/assets/sticker-heart.svg" },
-  { id: "star", label: "Star", src: "/assets/sticker-star.svg" },
-  { id: "snowflake", label: "Snowflake", src: "/assets/sticker-snowflake.svg" },
-  { id: "bell", label: "Bell", src: "/assets/sticker-bell.svg" },
-  { id: "tree", label: "Tree", src: "/assets/sticker-tree.svg" },
-  { id: "cocoa", label: "Cocoa", src: "/assets/sticker-cocoa.svg" },
-  { id: "candy", label: "Candy", src: "/assets/sticker-candy.svg" },
-  { id: "gift", label: "Gift", src: "/assets/sticker-gift.svg" },
+  { id: "heart", label: "Heart", src: "/assets/sticker-heart.png" },
+  { id: "star", label: "Star", src: "/assets/sticker-star.png" },
+  { id: "snowflake", label: "Snowflake", src: "/assets/sticker-snowflake.png" },
+  { id: "bell", label: "Bell", src: "/assets/sticker-bell.png" },
+  { id: "tree", label: "Tree", src: "/assets/sticker-tree.png" },
+  { id: "cocoa", label: "Cocoa", src: "/assets/sticker-cocoa.png" },
+  { id: "candy", label: "Candy", src: "/assets/sticker-candy.png" },
+  { id: "gift", label: "Gift", src: "/assets/sticker-gift.png" },
 ] as const;
 
 export const QUICK_NOTE_PROMPTS = [

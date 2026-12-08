@@ -211,12 +211,17 @@ export default function HomePage() {
             </div>
             <div className="flex flex-col justify-center rounded-[20px] border border-[#E5D6BB] bg-white p-6">
               <p className="text-xs font-bold tracking-wide text-[#85818A] uppercase">
-                Included Free Stickers
+                8 Free 3D Festive Stickers
               </p>
-              <div className="mt-3 flex items-center gap-4">
-                <img src="/assets/sticker-heart.svg" alt="Heart sticker" width={48} height={48} />
-                <img src="/assets/sticker-star.svg" alt="Star sticker" width={48} height={48} />
-                <img src="/assets/sticker-snowflake.svg" alt="Snowflake sticker" width={48} height={48} />
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <img src="/assets/sticker-heart.png" alt="Heart sticker" width={40} height={40} />
+                <img src="/assets/sticker-star.png" alt="Star sticker" width={40} height={40} />
+                <img src="/assets/sticker-snowflake.png" alt="Snowflake sticker" width={40} height={40} />
+                <img src="/assets/sticker-bell.png" alt="Bell sticker" width={40} height={40} />
+                <img src="/assets/sticker-tree.png" alt="Tree sticker" width={40} height={40} />
+                <img src="/assets/sticker-cocoa.png" alt="Cocoa sticker" width={40} height={40} />
+                <img src="/assets/sticker-candy.png" alt="Candy sticker" width={40} height={40} />
+                <img src="/assets/sticker-gift.png" alt="Gift sticker" width={40} height={40} />
               </div>
             </div>
           </div>

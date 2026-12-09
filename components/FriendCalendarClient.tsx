@@ -88,6 +88,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
   const [payingWrap, setPayingWrap] = useState(false);
   const [justSealedDay, setJustSealedDay] = useState<{ dayNumber: number; wrap: string; sticker: string } | null>(null);
   const [previewRevealOpen, setPreviewRevealOpen] = useState(false);
+  const [previewGolden, setPreviewGolden] = useState(false);
   const [topUpOpen, setTopUpOpen] = useState(false);
 
   const loadCalendar = useCallback(
@@ -959,10 +960,30 @@ export function FriendCalendarClient({ code }: { code: string }) {
               </div>
 
               <div
-                className={`${cabinet.frameClass} mt-3 rounded-[22px] p-4 sm:p-5`}
-                style={{ background: cabinet.boardBg }}
+                className={`${previewGolden || data.isGolden ? "royal-frame" : cabinet.frameClass} mt-3 rounded-[22px] p-4 transition-all duration-300 sm:p-5`}
+                style={{
+                  background:
+                    previewGolden || data.isGolden
+                      ? "linear-gradient(180deg, #3A2208 0%, #221204 100%)"
+                      : cabinet.boardBg,
+                }}
                 aria-label="Advent calendar doors"
               >
+                {previewGolden && !data.isGolden && (
+                  <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[#F3CF72]/60 bg-[#4A2A08]/85 px-3 py-1.5 text-xs font-bold text-[#FFE596]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-[#F3CF72]" />
+                      Previewing 24K Golden Calendar — all {data.totalDoors} doors shine in gold!
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewGolden(false)}
+                      className="cursor-pointer underline hover:text-white"
+                    >
+                      Exit Preview
+                    </button>
+                  </div>
+                )}
                 <div
                   className={
                     data.mode === 24
@@ -972,12 +993,13 @@ export function FriendCalendarClient({ code }: { code: string }) {
                 >
                   {data.doors.map((door) => {
                     const isSelected = selectedDoor?.dayNumber === door.dayNumber;
+                    const showGoldMode = Boolean(data.isGolden || previewGolden);
                     const giftSrc = getDoorGiftImage(
                       data.theme,
                       door.dayNumber,
                       data.mode,
                       door.filled ? door.wrapType : selectedWrap,
-                      data.isGolden
+                      showGoldMode
                     );
 
                     return (
@@ -1061,6 +1083,20 @@ export function FriendCalendarClient({ code }: { code: string }) {
                               ✎ Wrapping
                             </span>
                           </>
+                        ) : previewGolden && !data.isGolden ? (
+                          <>
+                            <img
+                              src={giftSrc}
+                              alt=""
+                              width={120}
+                              height={120}
+                              style={{ filter: "drop-shadow(0 0 12px rgba(243,207,114,0.75))" }}
+                              className="h-[82%] w-[82%] object-contain opacity-90"
+                            />
+                            <span className="font-display pointer-events-none absolute bottom-1 left-1/2 z-10 -translate-x-1/2 rounded-md border border-[#E6B951]/60 bg-[#FFF9ED] px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#5C3408] shadow">
+                              {door.dayNumber}
+                            </span>
+                          </>
                         ) : (
                           <>
                             <span className="font-display text-lg font-bold text-[#FFF9ED]/90 transition group-hover:text-[#F2D58B] sm:text-xl">
@@ -1136,31 +1172,75 @@ export function FriendCalendarClient({ code }: { code: string }) {
               </div>
             </div>
 
-            {/* Right: Inline Warm-Paper Note & Gift Sidebar */}
+            {/* Right: Inline Warm-Paper Note & Gift Sidebar + Golden Calendar Gift Option */}
             <aside
-              className="rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36] shadow-2xl sm:p-6 lg:sticky lg:top-20"
+              className="space-y-4 lg:sticky lg:top-20"
               aria-label="Write a note sidebar"
             >
-              {selectedDoor && (
-                <>
-                  <div className="border-b border-[#E5D6BB] pb-3">
-                    <p className="text-sm font-bold text-[#263044]">
-                      Door {selectedDoor.dayNumber} for {data.ownerName}{" "}
-                      <span className="font-normal text-[#4B5563]">
-                        · unlocks {selectedDoor.unlockDate}
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#85818A]">
-                      {selectedDoor.filled
-                        ? selectedDoor.ownMessage
-                          ? "You already sealed a note in this door."
-                          : "This door is already filled — tap an open door on the left."
-                        : "Tap another open door on the left to switch."}
-                    </p>
-                  </div>
+              <div className="rounded-[22px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36] shadow-2xl sm:p-6">
+                {selectedDoor && (
+                  <>
+                    <div className="border-b border-[#E5D6BB] pb-3">
+                      <p className="text-sm font-bold text-[#263044]">
+                        Door {selectedDoor.dayNumber} for {data.ownerName}{" "}
+                        <span className="font-normal text-[#4B5563]">
+                          · unlocks {selectedDoor.unlockDate}
+                        </span>
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#85818A]">
+                        {selectedDoor.filled
+                          ? selectedDoor.ownMessage
+                            ? "You already sealed a note in this door."
+                            : "This door is already filled — tap an open door on the left."
+                          : "Tap another open door on the left to switch."}
+                      </p>
+                    </div>
 
-                  {renderNoteComposer(selectedDoor)}
-                </>
+                    {renderNoteComposer(selectedDoor)}
+                  </>
+                )}
+              </div>
+
+              {/* Dedicated Whole-Calendar 24K Golden Upgrade Card (Friend can preview & gift it anytime!) */}
+              {!isBirthday && !data.isGolden && (
+                <div className="gift-sheen relative overflow-hidden rounded-[22px] border-2 border-[#E6B951] bg-gradient-to-b from-[#FFFDF3] via-[#FFF6D6] to-[#FDEAB0] p-5 text-center text-[#3E2408] shadow-xl">
+                  <div className="mx-auto flex max-w-[190px] items-center justify-center gap-2">
+                    <GiftBoxVisual wrap="gold_foil" dayLabel="1" size="sm" />
+                    <GiftBoxVisual wrap="gold_foil" dayLabel="12" size="md" />
+                    <GiftBoxVisual wrap="gold_foil" dayLabel="24" size="sm" />
+                  </div>
+                  <p className="mt-2.5 text-[10px] font-extrabold tracking-widest text-[#A66A12] uppercase">
+                    ✦ Whole-Calendar Skin Upgrade ✦
+                  </p>
+                  <h2 className="font-display mt-1 text-xl font-bold text-[#263044]">
+                    Make {data.ownerName}&apos;s Calendar Golden · $7.99
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-[#5C4626]">
+                    Turns all {data.totalDoors} doors into shimmering 24K Gold Foil with golden
+                    confetti reveals every morning — visible to {data.ownerName} &amp; every friend.
+                  </p>
+                  <div className="mt-3.5 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewGolden((v) => !v)}
+                      className="btn-secondary !min-h-10 !border-[#D8A746] !bg-white !px-3 !text-xs !font-bold !text-[#7A4A0A]"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      {previewGolden ? "Exit Preview" : "Preview Gold"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={payingWrap}
+                      onClick={() => handleDirectWrapCheckout("upgrade_golden_calendar")}
+                      className="btn-primary !min-h-10 !px-3 !text-xs"
+                    >
+                      {payingWrap ? "Opening..." : "Gift It · $7.99"}
+                    </button>
+                  </div>
+                  <p className="mt-2 text-[10px] text-[#7C5B2B]">
+                    One-time Stripe payment · Nothing renews
+                  </p>
+                </div>
               )}
             </aside>
           </div>

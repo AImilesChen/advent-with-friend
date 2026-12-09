@@ -12,16 +12,16 @@ const WRAP_ASSETS: Record<WrapStyleId, { img: string; glow: string }> = {
     glow: "drop-shadow(0 6px 12px rgba(216,167,70,0.48))",
   },
   frosted: {
-    img: "/assets/gifts/gift-frost.webp",
-    glow: "drop-shadow(0 6px 12px rgba(71,124,164,0.38))",
+    img: "/assets/gifts/gift-snowglobe.webp",
+    glow: "drop-shadow(0 6px 12px rgba(125,205,255,0.55))",
   },
   northern_lights: {
-    img: "/assets/gifts/gift-amethyst.webp",
-    glow: "drop-shadow(0 6px 14px rgba(140,232,208,0.45))",
+    img: "/assets/gifts/gift-sleigh.webp",
+    glow: "drop-shadow(0 6px 14px rgba(140,232,208,0.55))",
   },
   grand_sparkle: {
-    img: "/assets/gifts/gift-rose.webp",
-    glow: "drop-shadow(0 6px 16px rgba(232,167,70,0.65))",
+    img: "/assets/gifts/gift-castle.webp",
+    glow: "drop-shadow(0 6px 16px rgba(243,207,114,0.75))",
   },
 };
 

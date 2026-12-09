@@ -6,6 +6,9 @@ export const GIFT_IMG = {
   gold: "/assets/gifts/gift-gold.webp",
   rose: "/assets/gifts/gift-rose.webp",
   frost: "/assets/gifts/gift-frost.webp",
+  snowglobe: "/assets/gifts/gift-snowglobe.webp",
+  sleigh: "/assets/gifts/gift-sleigh.webp",
+  castle: "/assets/gifts/gift-castle.webp",
 } as const;
 
 export interface CabinetThemeVisual {
@@ -69,9 +72,9 @@ export function getDoorGiftImage(
   isGolden?: boolean
 ): string {
   if (isGolden || wrapType === "gold_foil") return GIFT_IMG.gold;
-  if (wrapType === "frosted") return GIFT_IMG.frost;
-  if (wrapType === "northern_lights") return GIFT_IMG.amethyst;
-  if (wrapType === "grand_sparkle") return GIFT_IMG.rose;
+  if (wrapType === "frosted") return GIFT_IMG.snowglobe;
+  if (wrapType === "northern_lights") return GIFT_IMG.sleigh;
+  if (wrapType === "grand_sparkle") return GIFT_IMG.castle;
   const cabinet = CABINET_THEMES[themeId] || CABINET_THEMES.snowy;
   const idx = Math.max(0, dayNumber - 1);
   const colorIdx =

@@ -44,11 +44,11 @@ function getGiftImgForTier(tier: TierKey): string {
     case "gold_foil":
       return GIFT_IMG.gold;
     case "frosted":
-      return GIFT_IMG.frost;
+      return GIFT_IMG.snowglobe;
     case "northern_lights":
-      return GIFT_IMG.amethyst;
+      return GIFT_IMG.sleigh;
     case "grand_sparkle":
-      return GIFT_IMG.rose;
+      return GIFT_IMG.castle;
     default:
       return GIFT_IMG.crimson;
   }

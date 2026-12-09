@@ -1,6 +1,6 @@
 import { FREE_DOORS_PER_VISITOR } from "@/lib/constants";
 import { getDb } from "@/lib/db";
-import { isDoorUnlocked, sha256Hex } from "@/lib/security";
+import { getTodayInTimezone, isDoorUnlocked, sha256Hex } from "@/lib/security";
 import { getVisitorStarState } from "@/lib/stars";
 
 interface EventRow {
@@ -126,6 +126,7 @@ export async function GET(
       .first<{ id: string }>();
 
     const starState = await getVisitorStarState(db, visitorHash);
+    const todayInTz = getTodayInTimezone(event.timezone);
 
     return Response.json({
       code: event.code,
@@ -135,6 +136,7 @@ export async function GET(
       mode: event.mode,
       startDate: event.start_date,
       timezone: event.timezone,
+      todayInTz,
       isGolden: Boolean(goldenRow),
       freeStarsBalance: starState.balance,
       canClaimWelcome: starState.canClaimWelcome,

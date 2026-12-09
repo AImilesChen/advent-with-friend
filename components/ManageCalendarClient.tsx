@@ -567,6 +567,8 @@ export function ManageCalendarClient({ token }: { token: string }) {
                 >
                   {data.doors.map((door) => {
                     const isReady = door.unlocked && door.filled && !door.opened;
+                    const isToday = door.unlockDate === data.todayInTz;
+                    const isPastEmpty = door.unlockDate < data.todayInTz && !door.filled;
                     const showGoldMode = Boolean(data.isGolden || previewGolden);
                     const giftSrc = getDoorGiftImage(
                       data.theme,
@@ -582,18 +584,26 @@ export function ManageCalendarClient({ token }: { token: string }) {
                         type="button"
                         onClick={() => openDoor(door)}
                         style={{
-                          background: door.filled ? cabinet.slotBg : "rgba(10,18,40,0.28)",
-                          borderColor: isReady
+                          background: door.filled
+                            ? cabinet.slotBg
+                            : isPastEmpty
+                            ? "rgba(10,18,40,0.18)"
+                            : "rgba(10,18,40,0.28)",
+                          borderColor: isReady || isToday
                             ? "#F2D58B"
                             : door.filled
                             ? cabinet.slotBorder
+                            : isPastEmpty
+                            ? "rgba(255,249,237,0.16)"
                             : "rgba(255,249,237,0.26)",
                         }}
                         className={`group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border p-1 transition-all duration-150 ${
-                          door.filled ? "border-solid" : "border-dashed"
+                          door.filled || isToday ? "border-solid" : "border-dashed"
                         } ${
                           isReady
                             ? "shadow-[0_0_20px_rgba(242,213,139,0.42)] ring-2 ring-[#F2D58B] hover:scale-[1.04]"
+                            : isPastEmpty
+                            ? "opacity-55 hover:border-[#F2D58B]/60 hover:opacity-90"
                             : "hover:-translate-y-0.5 hover:border-[#F2D58B]/70"
                         }`}
                       >
@@ -645,12 +655,22 @@ export function ManageCalendarClient({ token }: { token: string }) {
                           </>
                         ) : (
                           <>
-                            <span className="font-display text-lg font-bold text-[#FFF9ED]/85 sm:text-xl">
+                            <span
+                              className={`font-display text-lg font-bold sm:text-xl ${
+                                isToday ? "text-[#F2D58B]" : isPastEmpty ? "text-[#FFF9ED]/50" : "text-[#FFF9ED]/85"
+                              }`}
+                            >
                               {door.dayNumber}
                             </span>
-                            <span className="mt-0.5 text-[10px] font-semibold text-[#FFF9ED]/50">
-                              Empty
-                            </span>
+                            {isToday ? (
+                              <span className="mt-0.5 rounded-full bg-[#F2D58B] px-1.5 py-0.5 text-[9px] leading-none font-extrabold text-[#3E1E0B]">
+                                Today
+                              </span>
+                            ) : (
+                              <span className="mt-0.5 text-[10px] font-semibold text-[#FFF9ED]/45">
+                                {isPastEmpty ? "Passed" : "Empty"}
+                              </span>
+                            )}
                           </>
                         )}
                       </button>

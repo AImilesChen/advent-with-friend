@@ -38,6 +38,7 @@ interface CalendarData {
   mode: number;
   startDate: string;
   timezone: string;
+  todayInTz?: string;
   isGolden?: boolean;
   freeStarsBalance?: number;
   canClaimWelcome?: boolean;
@@ -105,8 +106,11 @@ export function FriendCalendarClient({ code }: { code: string }) {
         }
         setData(json);
         if (pickOpenDoor && json.doors?.length) {
-          const firstOpen = json.doors.find((d) => !d.filled) || json.doors[0];
-          setSelectedDay(firstOpen.dayNumber);
+          const today = json.todayInTz || new Date().toISOString().slice(0, 10);
+          const firstUpcomingOpen = json.doors.find((d) => !d.filled && d.unlockDate >= today);
+          const firstAnyOpen = json.doors.find((d) => !d.filled);
+          const targetDoor = firstUpcomingOpen || firstAnyOpen || json.doors[0];
+          setSelectedDay(targetDoor.dayNumber);
         }
         if (typeof json.freeStarsBalance === "number") {
           setStarsBalance((prev) => Math.max(prev, json.freeStarsBalance || 0));
@@ -320,7 +324,10 @@ export function FriendCalendarClient({ code }: { code: string }) {
   const jumpToNextOpenDoor = () => {
     if (!data) return;
     setJustSealedDay(null);
-    const nextOpen = data.doors.find((d) => !d.filled);
+    const today = data.todayInTz || new Date().toISOString().slice(0, 10);
+    const nextOpen =
+      data.doors.find((d) => !d.filled && d.unlockDate >= today) ||
+      data.doors.find((d) => !d.filled);
     if (nextOpen) {
       setFormError(null);
       setSelectedDay(nextOpen.dayNumber);
@@ -993,6 +1000,9 @@ export function FriendCalendarClient({ code }: { code: string }) {
                 >
                   {data.doors.map((door) => {
                     const isSelected = selectedDoor?.dayNumber === door.dayNumber;
+                    const today = data.todayInTz || "";
+                    const isToday = Boolean(today && door.unlockDate === today);
+                    const isPastEmpty = Boolean(today && door.unlockDate < today && !door.filled);
                     const showGoldMode = Boolean(data.isGolden || previewGolden);
                     const giftSrc = getDoorGiftImage(
                       data.theme,
@@ -1015,18 +1025,26 @@ export function FriendCalendarClient({ code }: { code: string }) {
                             ? cabinet.slotBg
                             : isSelected
                             ? "rgba(255,249,237,0.14)"
+                            : isPastEmpty
+                            ? "rgba(10,18,40,0.18)"
                             : "rgba(10,18,40,0.34)",
                           borderColor: isSelected
                             ? "#F2D58B"
+                            : isToday
+                            ? "#F2D58B"
                             : door.filled
                             ? cabinet.slotBorder
+                            : isPastEmpty
+                            ? "rgba(255,249,237,0.16)"
                             : "rgba(255,249,237,0.36)",
                         }}
                         className={`group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 p-1 transition-all duration-150 ${
-                          door.filled || isSelected ? "border-solid" : "border-dashed"
+                          door.filled || isSelected || isToday ? "border-solid" : "border-dashed"
                         } ${
                           isSelected
                             ? "scale-[1.04] shadow-[0_0_24px_rgba(242,213,139,0.5)] ring-2 ring-[#F2D58B]/80"
+                            : isPastEmpty
+                            ? "opacity-55 hover:-translate-y-0.5 hover:border-[#F2D58B]/70 hover:opacity-95"
                             : "hover:-translate-y-0.5 hover:border-[#F2D58B] hover:bg-white/10"
                         }`}
                       >
@@ -1099,12 +1117,26 @@ export function FriendCalendarClient({ code }: { code: string }) {
                           </>
                         ) : (
                           <>
-                            <span className="font-display text-lg font-bold text-[#FFF9ED]/90 transition group-hover:text-[#F2D58B] sm:text-xl">
+                            <span
+                              className={`font-display text-lg font-bold transition group-hover:text-[#F2D58B] sm:text-xl ${
+                                isToday ? "text-[#F2D58B]" : isPastEmpty ? "text-[#FFF9ED]/55" : "text-[#FFF9ED]/90"
+                              }`}
+                            >
                               {door.dayNumber}
                             </span>
-                            <span className="mt-0.5 text-[10px] font-medium text-[#FFF9ED]/55 transition group-hover:text-[#F2D58B]">
-                              {door.unlockDate.slice(5)}
-                            </span>
+                            {isToday ? (
+                              <span className="mt-0.5 rounded-full bg-[#F2D58B] px-1.5 py-0.5 text-[9px] leading-none font-extrabold text-[#3E1E0B]">
+                                Today
+                              </span>
+                            ) : isPastEmpty ? (
+                              <span className="mt-0.5 text-[9px] font-medium text-[#FFF9ED]/45">
+                                Passed
+                              </span>
+                            ) : (
+                              <span className="mt-0.5 text-[10px] font-medium text-[#FFF9ED]/55 transition group-hover:text-[#F2D58B]">
+                                {door.unlockDate.slice(5)}
+                              </span>
+                            )}
                           </>
                         )}
                       </button>

@@ -67,73 +67,144 @@ function getVideoSrcForTier(tier: TierKey): string | null {
   }
 }
 
-function playRevealChime(tier: TierKey) {
-  if (typeof window === "undefined") return;
+function playCinemaMusic(tier: TierKey): () => void {
+  if (typeof window === "undefined") return () => {};
   try {
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) return () => {};
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.9, now);
+    master.connect(ctx.destination);
 
-    const sequences: Record<
+    // Rich 5-second festive melodies tailored to each luxury gift video
+    const melodies: Record<
       TierKey,
-      { freq: number; delay: number; dur: number; type: OscillatorType; vol: number }[]
+      {
+        pad: number[];
+        notes: { freq: number; t: number; dur: number; type: OscillatorType; vol: number }[];
+      }
     > = {
-      classic: [
-        { freq: 523.25, delay: 0, dur: 0.4, type: "sine", vol: 0.07 },
-        { freq: 659.25, delay: 0.1, dur: 0.5, type: "sine", vol: 0.08 },
-      ],
-      gold_foil: [
-        { freq: 523.25, delay: 0, dur: 0.5, type: "triangle", vol: 0.08 },
-        { freq: 659.25, delay: 0.09, dur: 0.5, type: "triangle", vol: 0.08 },
-        { freq: 783.99, delay: 0.18, dur: 0.65, type: "triangle", vol: 0.09 },
-        { freq: 1046.5, delay: 0.28, dur: 0.95, type: "sine", vol: 0.1 },
-      ],
-      frosted: [
-        { freq: 659.25, delay: 0, dur: 0.55, type: "sine", vol: 0.07 },
-        { freq: 987.77, delay: 0.08, dur: 0.55, type: "sine", vol: 0.08 },
-        { freq: 1318.5, delay: 0.16, dur: 0.75, type: "sine", vol: 0.09 },
-        { freq: 1567.98, delay: 0.25, dur: 1.0, type: "sine", vol: 0.08 },
-        { freq: 1975.53, delay: 0.36, dur: 1.1, type: "sine", vol: 0.06 },
-      ],
-      northern_lights: [
-        { freq: 220.0, delay: 0, dur: 1.4, type: "sine", vol: 0.06 },
-        { freq: 329.63, delay: 0.04, dur: 1.3, type: "sine", vol: 0.06 },
-        { freq: 440.0, delay: 0.12, dur: 1.2, type: "triangle", vol: 0.07 },
-        { freq: 587.33, delay: 0.22, dur: 1.1, type: "sine", vol: 0.08 },
-        { freq: 880.0, delay: 0.34, dur: 1.2, type: "sine", vol: 0.08 },
-        { freq: 1174.66, delay: 0.48, dur: 1.3, type: "sine", vol: 0.07 },
-      ],
-      grand_sparkle: [
-        { freq: 261.63, delay: 0, dur: 1.2, type: "triangle", vol: 0.07 },
-        { freq: 392.0, delay: 0.06, dur: 1.1, type: "triangle", vol: 0.07 },
-        { freq: 523.25, delay: 0.12, dur: 1.0, type: "triangle", vol: 0.08 },
-        { freq: 659.25, delay: 0.19, dur: 1.0, type: "sine", vol: 0.08 },
-        { freq: 783.99, delay: 0.27, dur: 1.1, type: "sine", vol: 0.09 },
-        { freq: 1046.5, delay: 0.36, dur: 1.3, type: "sine", vol: 0.1 },
-        { freq: 1318.5, delay: 0.46, dur: 1.4, type: "sine", vol: 0.09 },
-        { freq: 1567.98, delay: 0.56, dur: 1.5, type: "sine", vol: 0.08 },
-      ],
+      classic: {
+        pad: [261.63, 329.63, 392.0],
+        notes: [
+          { freq: 523.25, t: 0, dur: 0.45, type: "sine", vol: 0.08 },
+          { freq: 659.25, t: 0.14, dur: 0.55, type: "sine", vol: 0.09 },
+          { freq: 783.99, t: 0.3, dur: 0.75, type: "sine", vol: 0.09 },
+        ],
+      },
+      gold_foil: {
+        pad: [261.63, 329.63, 392.0],
+        notes: [
+          { freq: 523.25, t: 0, dur: 0.5, type: "triangle", vol: 0.08 },
+          { freq: 659.25, t: 0.12, dur: 0.5, type: "triangle", vol: 0.08 },
+          { freq: 783.99, t: 0.24, dur: 0.65, type: "triangle", vol: 0.09 },
+          { freq: 1046.5, t: 0.38, dur: 0.9, type: "sine", vol: 0.1 },
+          { freq: 1318.5, t: 0.56, dur: 1.0, type: "sine", vol: 0.08 },
+        ],
+      },
+      frosted: {
+        // 5-second sparkling Winter Celesta Music-Box Waltz
+        pad: [329.63, 392.0, 493.88],
+        notes: [
+          { freq: 659.25, t: 0.0, dur: 0.55, type: "sine", vol: 0.09 },
+          { freq: 987.77, t: 0.22, dur: 0.55, type: "sine", vol: 0.09 },
+          { freq: 1318.5, t: 0.45, dur: 0.7, type: "sine", vol: 0.1 },
+          { freq: 1174.66, t: 0.8, dur: 0.5, type: "sine", vol: 0.08 },
+          { freq: 987.77, t: 1.05, dur: 0.55, type: "sine", vol: 0.08 },
+          { freq: 783.99, t: 1.35, dur: 0.65, type: "sine", vol: 0.09 },
+          { freq: 1046.5, t: 1.75, dur: 0.6, type: "sine", vol: 0.09 },
+          { freq: 1318.5, t: 2.05, dur: 0.6, type: "sine", vol: 0.1 },
+          { freq: 1567.98, t: 2.35, dur: 0.9, type: "sine", vol: 0.1 },
+          { freq: 1318.5, t: 2.95, dur: 0.55, type: "sine", vol: 0.08 },
+          { freq: 1174.66, t: 3.25, dur: 0.55, type: "sine", vol: 0.08 },
+          { freq: 1318.5, t: 3.6, dur: 0.7, type: "sine", vol: 0.09 },
+          { freq: 1975.53, t: 4.0, dur: 1.2, type: "sine", vol: 0.09 },
+        ],
+      },
+      northern_lights: {
+        // 5-second ethereal Arctic Harp & Aurora Swell
+        pad: [220.0, 293.66, 369.99, 440.0],
+        notes: [
+          { freq: 440.0, t: 0.0, dur: 0.85, type: "triangle", vol: 0.08 },
+          { freq: 587.33, t: 0.25, dur: 0.85, type: "sine", vol: 0.09 },
+          { freq: 739.99, t: 0.5, dur: 0.9, type: "sine", vol: 0.09 },
+          { freq: 880.0, t: 0.78, dur: 1.0, type: "sine", vol: 0.1 },
+          { freq: 1174.66, t: 1.1, dur: 1.1, type: "sine", vol: 0.09 },
+          { freq: 987.77, t: 1.65, dur: 0.8, type: "triangle", vol: 0.08 },
+          { freq: 880.0, t: 1.95, dur: 0.85, type: "sine", vol: 0.09 },
+          { freq: 739.99, t: 2.3, dur: 0.9, type: "sine", vol: 0.08 },
+          { freq: 1174.66, t: 2.75, dur: 0.95, type: "sine", vol: 0.1 },
+          { freq: 1318.5, t: 3.1, dur: 0.95, type: "sine", vol: 0.09 },
+          { freq: 1479.98, t: 3.45, dur: 1.35, type: "sine", vol: 0.1 },
+          { freq: 1760.0, t: 4.0, dur: 1.3, type: "sine", vol: 0.08 },
+        ],
+      },
+      grand_sparkle: {
+        // 5-second Grand Royal Fanfare + Sparkling Fireworks Chimes
+        pad: [261.63, 329.63, 392.0, 523.25],
+        notes: [
+          { freq: 392.0, t: 0.0, dur: 0.6, type: "triangle", vol: 0.09 },
+          { freq: 523.25, t: 0.16, dur: 0.65, type: "triangle", vol: 0.1 },
+          { freq: 659.25, t: 0.34, dur: 0.7, type: "triangle", vol: 0.1 },
+          { freq: 783.99, t: 0.54, dur: 0.9, type: "sine", vol: 0.11 },
+          { freq: 1046.5, t: 0.82, dur: 1.0, type: "sine", vol: 0.11 },
+          { freq: 987.77, t: 1.35, dur: 0.55, type: "triangle", vol: 0.09 },
+          { freq: 1046.5, t: 1.6, dur: 0.7, type: "sine", vol: 0.1 },
+          { freq: 1318.5, t: 1.95, dur: 0.95, type: "sine", vol: 0.11 },
+          { freq: 1567.98, t: 2.3, dur: 1.1, type: "sine", vol: 0.11 },
+          { freq: 1318.5, t: 2.9, dur: 0.6, type: "triangle", vol: 0.09 },
+          { freq: 1567.98, t: 3.2, dur: 0.7, type: "sine", vol: 0.1 },
+          { freq: 1760.0, t: 3.55, dur: 0.8, type: "sine", vol: 0.1 },
+          { freq: 2093.0, t: 3.95, dur: 1.4, type: "sine", vol: 0.11 },
+        ],
+      },
     };
 
-    for (const n of sequences[tier]) {
+    const m = melodies[tier];
+    const totalDur = tier === "classic" || tier === "gold_foil" ? 1.8 : 5.4;
+
+    // Warm holiday chord pad underneath
+    for (const freq of m.pad) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.032, now + 0.45);
+      gain.gain.setValueAtTime(0.028, now + Math.max(0.5, totalDur - 0.9));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now);
+      osc.stop(now + totalDur + 0.08);
+    }
+
+    // Sparkling melody notes
+    for (const n of m.notes) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = n.type;
-      osc.frequency.setValueAtTime(n.freq, now + n.delay);
-      gain.gain.setValueAtTime(0.0001, now + n.delay);
-      gain.gain.exponentialRampToValueAtTime(n.vol, now + n.delay + 0.035);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+      osc.frequency.setValueAtTime(n.freq, now + n.t);
+      gain.gain.setValueAtTime(0.0001, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(n.vol, now + n.t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.dur);
       osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + n.delay);
-      osc.stop(now + n.delay + n.dur + 0.06);
+      gain.connect(master);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.dur + 0.06);
     }
-    setTimeout(() => ctx.close().catch(() => {}), 2600);
+
+    const timer = window.setTimeout(() => ctx.close().catch(() => {}), (totalDur + 0.4) * 1000);
+    return () => {
+      window.clearTimeout(timer);
+      ctx.close().catch(() => {});
+    };
   } catch {
-    // Ignore if autoplay blocked
+    return () => {};
   }
 }
 
@@ -264,6 +335,21 @@ export function GiftRevealModal({
   const [savingPng, setSavingPng] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const stopAudioRef = useRef<(() => void) | null>(null);
+
+  const stopAudio = () => {
+    if (stopAudioRef.current) {
+      stopAudioRef.current();
+      stopAudioRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    if (!open) {
+      stopAudio();
+    }
+    return () => stopAudio();
+  }, [open]);
 
   const stickerObj = STICKERS.find((s) => s.id === stickerId) || STICKERS[0];
   const wrapObj = WRAPS.find((w) => w.id === tier) || WRAPS[0];
@@ -284,18 +370,20 @@ export function GiftRevealModal({
 
   const triggerUnwrap = () => {
     setBurstSeed((s) => s + 1);
+    stopAudio();
+    if (!muted) {
+      stopAudioRef.current = playCinemaMusic(tier);
+    }
     if (videoSrc) {
       setPhase("cinema");
       return;
     }
     setPhase("revealed");
-    if (!muted) playRevealChime(tier);
   };
 
   const finishCinemaToLetter = () => {
     setPhase("revealed");
     setBurstSeed((s) => s + 1);
-    if (!muted) playRevealChime(tier);
   };
 
   // Rich 60fps Canvas Theater (active in BOTH stage and revealed, intensifies on burstSeed!)
@@ -826,12 +914,32 @@ export function GiftRevealModal({
       />
 
       {phase === "cinema" && videoSrc ? (
-        /* ACT 2: Douyin-Style Full-Screen 3D Transparent Video Gift Theater */
-        <div className="relative z-10 flex h-full w-full flex-col items-center justify-between py-6">
+        /* ACT 2: Douyin-Style Full-Screen 3D Transparent Video Gift Theater
+           IMPORTANT: Video is placed directly as a child of the modal backdrop (NO z-index wrapper!)
+           so mix-blend-mode: screen blends directly against the starry aurora/snow/fireworks stage! */
+        <>
+          <video
+            ref={videoRef}
+            src={videoSrc}
+            autoPlay
+            playsInline
+            muted={muted}
+            onEnded={finishCinemaToLetter}
+            onError={finishCinemaToLetter}
+            style={{
+              mixBlendMode: "screen",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 72% 72% at 50% 50%, black 58%, transparent 98%)",
+              maskImage:
+                "radial-gradient(ellipse 72% 72% at 50% 50%, black 58%, transparent 98%)",
+            }}
+            className="pointer-events-none fixed inset-0 m-auto max-h-[82vh] w-[94vw] max-w-[1040px] object-contain"
+          />
+
           {/* Douyin-style Floating Luxury Sender Banner */}
-          <div className="douyin-gift-banner gift-sheen relative z-20 mx-4 flex items-center gap-3 overflow-hidden rounded-full border-2 border-[#F3CF72] bg-gradient-to-r from-[#3B0C23]/95 via-[#6E1A3E]/95 to-[#3B0C23]/95 px-5 py-2.5 text-[#FFF9ED] shadow-[0_0_40px_rgba(243,207,114,0.65)]">
+          <div className="douyin-gift-banner gift-sheen fixed top-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 overflow-hidden rounded-full border-2 border-[#F3CF72] bg-gradient-to-r from-[#3B0C23]/92 via-[#6E1A3E]/92 to-[#3B0C23]/92 px-5 py-2.5 text-[#FFF9ED] shadow-[0_0_40px_rgba(243,207,114,0.65)]">
             <img src={giftImg} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
-            <div className="text-left">
+            <div className="whitespace-nowrap text-left">
               <p className="text-[10px] font-extrabold tracking-widest text-[#F3CF72] uppercase">
                 ✦ {design.editionBadge} ✦
               </p>
@@ -842,30 +950,20 @@ export function GiftRevealModal({
             </div>
           </div>
 
-          {/* Full-screen 3D CGI Video composited with screen blend (pitch black -> transparent!) */}
-          <div className="relative flex flex-1 w-full items-center justify-center overflow-hidden">
-            <video
-              ref={videoRef}
-              src={videoSrc}
-              autoPlay
-              playsInline
-              muted={muted}
-              onEnded={finishCinemaToLetter}
-              onError={finishCinemaToLetter}
-              style={{ mixBlendMode: "screen" }}
-              className="max-h-[72vh] w-full max-w-[960px] object-contain"
-            />
-          </div>
-
           {/* Controls */}
-          <div className="relative z-20 flex items-center gap-3">
+          <div className="fixed bottom-7 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3">
             <button
               type="button"
-              onClick={() => setMuted((m) => !m)}
+              onClick={() => {
+                const next = !muted;
+                setMuted(next);
+                if (next) stopAudio();
+                else stopAudioRef.current = playCinemaMusic(tier);
+              }}
               className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-4 text-xs font-bold text-white backdrop-blur-sm hover:bg-black/65"
             >
               {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-              {muted ? "Unmute" : "Sound On"}
+              {muted ? "Unmute" : "Music On"}
             </button>
             <button
               type="button"
@@ -875,7 +973,7 @@ export function GiftRevealModal({
               Open Letter →
             </button>
           </div>
-        </div>
+        </>
       ) : phase === "stage" ? (
         /* ACT 1: Interactive Theatrical Gift Stage (Snow Globe / Aurora Theater / Grand Fireworks Stage) */
         <div
@@ -999,11 +1097,12 @@ export function GiftRevealModal({
               </button>
               <button
                 type="button"
-                title={muted ? "Unmute chime" : "Mute chime"}
+                title={muted ? "Unmute music" : "Mute music"}
                 onClick={() => {
                   const next = !muted;
                   setMuted(next);
-                  if (!next) playRevealChime(tier);
+                  if (next) stopAudio();
+                  else stopAudioRef.current = playCinemaMusic(tier);
                 }}
                 className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/25 text-white transition hover:bg-black/45"
               >

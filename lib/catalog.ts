@@ -5,7 +5,7 @@ export interface CatalogProduct {
   priceCents: number;
   priceDisplay: string;
   starsGranted: number;
-  kind: "stars_pack" | "calendar_upgrade";
+  kind: "stars_pack" | "calendar_upgrade" | "direct_wrap";
   badge?: string;
   anchorText: string;
 }
@@ -52,6 +52,26 @@ export const CATALOG: CatalogProduct[] = [
     starsGranted: 0,
     kind: "calendar_upgrade",
     anchorText: "One-time upgrade",
+  },
+  {
+    id: "wrap_frosted",
+    name: "Frosted Winter Gift Wrap",
+    description: "One-time Frosted winter ice-blue gift wrap with silver shimmer for this door.",
+    priceCents: 199,
+    priceDisplay: "$1.99",
+    starsGranted: 8,
+    kind: "direct_wrap",
+    anchorText: "One-time gift wrap",
+  },
+  {
+    id: "wrap_aurora",
+    name: "Aurora Northern Lights Gift Wrap",
+    description: "One-time shimmering Aurora gift wrap with starry glow for this door.",
+    priceCents: 299,
+    priceDisplay: "$2.99",
+    starsGranted: 12,
+    kind: "direct_wrap",
+    anchorText: "One-time gift wrap",
   },
   {
     id: "upgrade_golden_calendar",

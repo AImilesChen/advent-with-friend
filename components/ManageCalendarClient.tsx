@@ -173,6 +173,28 @@ export function ManageCalendarClient({ token }: { token: string }) {
         setRequiresPin(false);
         setPinError(null);
         setData(json);
+        try {
+          const key = "awf_my_calendars_v1";
+          const existing = JSON.parse(window.localStorage.getItem(key) || "[]") as {
+            ownerName: string;
+            code: string;
+            managePath: string;
+            sharePath: string;
+          }[];
+          const next = [
+            {
+              ownerName: json.ownerName,
+              code: json.code,
+              managePath: `/manage/${token}`,
+              sharePath: `/s/${json.code}`,
+            },
+            ...existing.filter((x) => x.code !== json.code),
+          ].slice(0, 8);
+          window.localStorage.setItem(key, JSON.stringify(next));
+          window.dispatchEvent(new Event("awf-calendars-updated"));
+        } catch {
+          // Ignore storage errors
+        }
       } catch {
         setError("Could not load your manager dashboard.");
       } finally {

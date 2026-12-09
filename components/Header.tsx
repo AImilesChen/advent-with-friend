@@ -66,14 +66,12 @@ export function Header() {
           <Link href="/help" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
             Help
           </Link>
-          {myCal && (
-            <Link
-              href={myCal.managePath}
-              className="rounded-full border border-[#F2D58B] bg-[#F2D58B]/18 px-3.5 py-1.5 text-sm font-bold text-[#F2D58B] transition hover:bg-[#F2D58B]/28"
-            >
-              My Calendar ({myCal.ownerName})
-            </Link>
-          )}
+          <Link
+            href={myCal ? myCal.managePath : "/my-calendars"}
+            className="rounded-full border border-[#F2D58B] bg-[#F2D58B]/18 px-3.5 py-1.5 text-sm font-bold text-[#F2D58B] transition hover:bg-[#F2D58B]/28"
+          >
+            {myCal ? `My Gifts (${myCal.ownerName})` : "My Calendars"}
+          </Link>
           <Link
             href="/#create-form"
             className="rounded-full border border-[#F2D58B]/60 px-4 py-2 text-sm font-semibold text-[#FFF9ED] transition hover:bg-[#F2D58B]/15"
@@ -117,15 +115,13 @@ export function Header() {
             <Link href="/help" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
               Help Center
             </Link>
-            {myCal && (
-              <Link
-                href={myCal.managePath}
-                onClick={() => setOpen(false)}
-                className="rounded-xl border border-[#F2D58B]/60 bg-[#F2D58B]/15 px-3 py-2 text-center text-sm font-bold text-[#F2D58B]"
-              >
-                Open My Calendar ({myCal.ownerName})
-              </Link>
-            )}
+            <Link
+              href={myCal ? myCal.managePath : "/my-calendars"}
+              onClick={() => setOpen(false)}
+              className="rounded-xl border border-[#F2D58B]/60 bg-[#F2D58B]/15 px-3 py-2 text-center text-sm font-bold text-[#F2D58B]"
+            >
+              {myCal ? `My Gifts (${myCal.ownerName})` : "My Calendars & Gifts"}
+            </Link>
             <Link
               href="/#create-form"
               onClick={() => setOpen(false)}

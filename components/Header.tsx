@@ -2,10 +2,33 @@
 
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+interface SavedCalendar {
+  ownerName: string;
+  code: string;
+  managePath: string;
+}
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [myCal, setMyCal] = useState<SavedCalendar | null>(null);
+
+  useEffect(() => {
+    const load = () => {
+      try {
+        const list = JSON.parse(
+          window.localStorage.getItem("awf_my_calendars_v1") || "[]"
+        ) as SavedCalendar[];
+        setMyCal(list[0] || null);
+      } catch {
+        setMyCal(null);
+      }
+    };
+    load();
+    window.addEventListener("awf-calendars-updated", load);
+    return () => window.removeEventListener("awf-calendars-updated", load);
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E7DCCB]/15 bg-[#17264D]">
@@ -43,6 +66,14 @@ export function Header() {
           <Link href="/help" className="text-sm font-medium text-[#FFF9ED]/85 hover:text-[#F2D58B]">
             Help
           </Link>
+          {myCal && (
+            <Link
+              href={myCal.managePath}
+              className="rounded-full border border-[#F2D58B] bg-[#F2D58B]/18 px-3.5 py-1.5 text-sm font-bold text-[#F2D58B] transition hover:bg-[#F2D58B]/28"
+            >
+              My Calendar ({myCal.ownerName})
+            </Link>
+          )}
           <Link
             href="/#create-form"
             className="rounded-full border border-[#F2D58B]/60 px-4 py-2 text-sm font-semibold text-[#FFF9ED] transition hover:bg-[#F2D58B]/15"
@@ -86,6 +117,15 @@ export function Header() {
             <Link href="/help" onClick={() => setOpen(false)} className="py-2 text-base font-medium text-[#FFF9ED]">
               Help Center
             </Link>
+            {myCal && (
+              <Link
+                href={myCal.managePath}
+                onClick={() => setOpen(false)}
+                className="rounded-xl border border-[#F2D58B]/60 bg-[#F2D58B]/15 px-3 py-2 text-center text-sm font-bold text-[#F2D58B]"
+              >
+                Open My Calendar ({myCal.ownerName})
+              </Link>
+            )}
             <Link
               href="/#create-form"
               onClick={() => setOpen(false)}

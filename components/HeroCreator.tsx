@@ -214,6 +214,28 @@ export function HeroCreator({
         return;
       }
       setCreated(data);
+      try {
+        const key = "awf_my_calendars_v1";
+        const existing = JSON.parse(window.localStorage.getItem(key) || "[]") as {
+          ownerName: string;
+          code: string;
+          managePath: string;
+          sharePath: string;
+        }[];
+        const next = [
+          {
+            ownerName: data.ownerName,
+            code: data.code,
+            managePath: data.managePath,
+            sharePath: data.sharePath,
+          },
+          ...existing.filter((x) => x.code !== data.code),
+        ].slice(0, 8);
+        window.localStorage.setItem(key, JSON.stringify(next));
+        window.dispatchEvent(new Event("awf-calendars-updated"));
+      } catch {
+        // Ignore storage errors
+      }
       trackEvent("calendar_created", { mode, theme });
     } catch {
       setError("Network error. Please check your connection and try again.");

@@ -30,6 +30,41 @@ export function randomSecretToken(bytesLen = 24): string {
     .join("");
 }
 
+const PASSCODE_ADJECTIVES = [
+  "snowy",
+  "cozy",
+  "golden",
+  "starry",
+  "velvet",
+  "frosted",
+  "festive",
+  "sparkly",
+  "winter",
+  "merry",
+];
+
+const PASSCODE_NOUNS = [
+  "star",
+  "bell",
+  "pine",
+  "cocoa",
+  "ribbon",
+  "sleigh",
+  "candle",
+  "castle",
+  "wish",
+  "gift",
+];
+
+export function generateFriendlyPasscode(): string {
+  const bytes = new Uint8Array(3);
+  crypto.getRandomValues(bytes);
+  const adj = PASSCODE_ADJECTIVES[bytes[0] % PASSCODE_ADJECTIVES.length];
+  const noun = PASSCODE_NOUNS[bytes[1] % PASSCODE_NOUNS.length];
+  const num = 10 + (bytes[2] % 90);
+  return `${adj}-${noun}-${num}`;
+}
+
 /**
  * Returns today's YYYY-MM-DD date string in the given IANA timezone.
  * Falls back safely to UTC if the timezone identifier is invalid.

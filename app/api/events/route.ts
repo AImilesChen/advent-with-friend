@@ -2,6 +2,7 @@ import { ALL_THEMES, type EventScene, type ThemeId } from "@/lib/constants";
 import { checkRateLimit, getDb } from "@/lib/db";
 import {
   addDaysToIsoDate,
+  generateFriendlyPasscode,
   getClientIp,
   randomCode,
   randomSecretToken,
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
       startDate?: string;
       timezone?: string;
       pin?: string;
+      ownerPasscode?: string;
       honeypot?: string;
     };
 
@@ -84,6 +86,8 @@ export async function POST(request: Request) {
     const managerToken = randomSecretToken(24);
     const managerTokenHash = await sha256Hex(managerToken);
     const pinHash = rawPin ? await sha256Hex(`pin:${eventId}:${rawPin}`) : null;
+    const customPass = sanitizePlainText(body.ownerPasscode || "", 32);
+    const ownerPasscode = customPass.length >= 4 ? customPass : generateFriendlyPasscode();
 
     await db
       .prepare(
@@ -95,10 +99,10 @@ export async function POST(request: Request) {
 
     await db
       .prepare(
-        `INSERT INTO event_credentials (event_id, manager_token_hash, pin_hash)
-         VALUES (?, ?, ?)`
+        `INSERT INTO event_credentials (event_id, manager_token_hash, pin_hash, owner_passcode)
+         VALUES (?, ?, ?, ?)`
       )
-      .bind(eventId, managerTokenHash, pinHash)
+      .bind(eventId, managerTokenHash, pinHash, ownerPasscode)
       .run();
 
     const doorStatements = [];
@@ -130,6 +134,7 @@ export async function POST(request: Request) {
         managerToken,
         sharePath: `/s/${code}`,
         managePath: `/manage/${managerToken}`,
+        ownerPasscode,
       },
       { status: 201 }
     );

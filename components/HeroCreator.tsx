@@ -149,6 +149,7 @@ interface CreatedResult {
   mode: number;
   sharePath: string;
   managePath: string;
+  ownerPasscode?: string;
 }
 
 export function HeroCreator({
@@ -470,8 +471,15 @@ export function HeroCreator({
                 <div className="rounded-xl border border-[#D8A746] bg-[#FFF3D9]/55 p-3.5">
                   <p className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#A96B16] uppercase">
                     <Lock className="h-3.5 w-3.5" />
-                    2. Private Manager Link
+                    2. Private Manager Link &amp; Owner Password
                   </p>
+                  {created.ownerPasscode && (
+                    <p className="mt-1.5 text-xs text-[#4B5563]">
+                      Code: <strong className="font-mono text-[#263044]">{created.code}</strong> ·
+                      Owner Password:{" "}
+                      <strong className="font-mono text-[#B52D50]">{created.ownerPasscode}</strong>
+                    </p>
+                  )}
                   <Link
                     href={created.managePath}
                     className="btn-primary mt-3 w-full text-center text-sm no-underline"

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarPlus, Check, Copy, Eye, Lock, MailOpen, Share2, Sparkles, Trash2 } from "lucide-react";
+import { CalendarPlus, Check, Copy, Eye, KeyRound, Lock, MailOpen, Share2, Sparkles, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BirthdayCake2D } from "@/components/BirthdayCake2D";
 import { GiftBoxVisual } from "@/components/GiftBoxVisual";
@@ -49,6 +49,7 @@ interface ManageData {
   timezone: string;
   todayInTz: string;
   hasPin: boolean;
+  ownerPasscode?: string;
   isGolden?: boolean;
   wallUnlocked?: boolean;
   wallWishes?: WallWish[];
@@ -90,6 +91,10 @@ export function ManageCalendarClient({ token }: { token: string }) {
   const [candlesBlown, setCandlesBlown] = useState(false);
   const [upgradingGold, setUpgradingGold] = useState(false);
   const [previewGolden, setPreviewGolden] = useState(false);
+  const [copiedPasscode, setCopiedPasscode] = useState(false);
+  const [editingPasscode, setEditingPasscode] = useState(false);
+  const [newPasscode, setNewPasscode] = useState("");
+  const [savingPasscode, setSavingPasscode] = useState(false);
   const [lastStarsEarned, setLastStarsEarned] = useState(0);
 
   const downloadIcsReminder = () => {
@@ -303,6 +308,45 @@ export function ManageCalendarClient({ token }: { token: string }) {
     await navigator.clipboard.writeText(data.code);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2500);
+  };
+
+  const copyPasscode = async () => {
+    if (!data?.ownerPasscode) return;
+    await navigator.clipboard.writeText(data.ownerPasscode);
+    setCopiedPasscode(true);
+    setTimeout(() => setCopiedPasscode(false), 2500);
+  };
+
+  const handleSavePasscode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newPasscode.trim();
+    if (clean.length < 4) {
+      setToast("Owner password must be at least 4 characters.");
+      setTimeout(() => setToast(null), 3000);
+      return;
+    }
+    setSavingPasscode(true);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (activePin) headers["x-organizer-pin"] = activePin;
+      const res = await fetch(`/api/manage/${encodeURIComponent(token)}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ action: "set_passcode", passcode: clean }),
+      });
+      const json = (await res.json()) as { ok?: boolean; ownerPasscode?: string; error?: string };
+      if (!res.ok) {
+        setToast(json.error || "Could not update owner password.");
+      } else {
+        setData((prev) => (prev ? { ...prev, ownerPasscode: json.ownerPasscode || clean } : prev));
+        setEditingPasscode(false);
+        setNewPasscode("");
+        setToast("Owner password updated! Use it with your code on any browser.");
+      }
+      setTimeout(() => setToast(null), 3500);
+    } finally {
+      setSavingPasscode(false);
+    }
   };
 
   const nativeShare = async () => {
@@ -790,6 +834,66 @@ export function ManageCalendarClient({ token }: { token: string }) {
                   <CalendarPlus className="h-3.5 w-3.5" />
                   Remind me to open a door every day (.ics)
                 </button>
+
+                {/* Cross-Browser Owner Password Box */}
+                {data.ownerPasscode && (
+                  <div className="mt-4 rounded-xl border border-[#E5D6BB] bg-white p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#263044]">
+                        <KeyRound className="h-3.5 w-3.5 text-[#B52D50]" />
+                        Open on Another Browser
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPasscode((v) => !v);
+                          setNewPasscode(data.ownerPasscode || "");
+                        }}
+                        className="cursor-pointer text-[11px] font-semibold text-[#B52D50] underline"
+                      >
+                        {editingPasscode ? "Cancel" : "Change"}
+                      </button>
+                    </div>
+                    {editingPasscode ? (
+                      <form onSubmit={handleSavePasscode} className="mt-2 flex gap-1.5">
+                        <input
+                          type="text"
+                          minLength={4}
+                          maxLength={32}
+                          placeholder="Set your own password"
+                          value={newPasscode}
+                          onChange={(e) => setNewPasscode(e.target.value)}
+                          className="min-h-9 flex-1 rounded-lg border border-[#E5D6BB] px-2.5 text-xs text-[#263044]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={savingPasscode}
+                          className="btn-primary !min-h-9 !px-3 !text-xs"
+                        >
+                          {savingPasscode ? "..." : "Save"}
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="mt-1.5 flex items-center justify-between gap-2">
+                        <div className="text-[11px] text-[#4B5563]">
+                          Code: <strong className="font-mono text-[#263044]">{data.code}</strong> ·
+                          Pass:{" "}
+                          <strong className="font-mono text-[#B52D50]">{data.ownerPasscode}</strong>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={copyPasscode}
+                          className="cursor-pointer rounded-md border border-[#E5D6BB] bg-[#FFF9ED] px-2 py-0.5 text-[10px] font-bold text-[#263044] hover:border-[#B52D50]"
+                        >
+                          {copiedPasscode ? "Copied!" : "Copy"}
+                        </button>
+                      </div>
+                    )}
+                    <p className="mt-1 text-[10px] text-[#85818A]">
+                      Use Code + Password on <strong>My Calendars</strong> from any phone or browser.
+                    </p>
+                  </div>
+                )}
 
                 <div className="mt-4 flex items-center justify-between border-t border-[#E5D6BB] pt-3 text-[11px] text-[#85818A]">
                   <span>Keep this URL private · 180d retention</span>

@@ -32,9 +32,16 @@ const INIT_STATEMENTS = [
     event_id TEXT PRIMARY KEY,
     manager_token_hash TEXT NOT NULL UNIQUE,
     pin_hash TEXT,
+    owner_passcode TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
   `CREATE INDEX IF NOT EXISTS idx_event_credentials_token ON event_credentials(manager_token_hash)`,
+  `CREATE TABLE IF NOT EXISTS event_recovery_tokens (
+    token_hash TEXT PRIMARY KEY,
+    event_id TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_event_recovery_event ON event_recovery_tokens(event_id)`,
   `CREATE TABLE IF NOT EXISTS doors (
     id TEXT PRIMARY KEY,
     event_id TEXT NOT NULL,
@@ -216,6 +223,11 @@ export async function getDb(): Promise<D1DatabaseLike> {
   if (!schemaBootstrapped) {
     for (const sql of INIT_STATEMENTS) {
       await db.prepare(sql).bind().run();
+    }
+    try {
+      await db.prepare(`ALTER TABLE event_credentials ADD COLUMN owner_passcode TEXT`).bind().run();
+    } catch {
+      // Column already exists
     }
     schemaBootstrapped = true;
   }

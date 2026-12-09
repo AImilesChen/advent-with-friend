@@ -1,5 +1,11 @@
 import { getDb } from "@/lib/db";
-import { getTodayInTimezone, isDoorUnlocked, sha256Hex } from "@/lib/security";
+import {
+  generateFriendlyPasscode,
+  getTodayInTimezone,
+  isDoorUnlocked,
+  sanitizePlainText,
+  sha256Hex,
+} from "@/lib/security";
 import { awardFreeStars } from "@/lib/stars";
 
 interface CredEventRow {
@@ -13,6 +19,7 @@ interface CredEventRow {
   timezone: string;
   deleted_at: string | null;
   pin_hash: string | null;
+  owner_passcode: string | null;
 }
 
 interface DoorRow {
@@ -37,15 +44,29 @@ interface MessageRow {
 async function resolveOrganizerEvent(token: string) {
   const db = await getDb();
   const tokenHash = await sha256Hex(token);
-    const row = await db
+  let row = await db
     .prepare(
-      `SELECT e.id, e.code, e.scene, e.owner_name, e.theme, e.mode, e.start_date, e.timezone, e.deleted_at, c.pin_hash
+      `SELECT e.id, e.code, e.scene, e.owner_name, e.theme, e.mode, e.start_date, e.timezone, e.deleted_at, c.pin_hash, c.owner_passcode
        FROM event_credentials c
        JOIN events e ON e.id = c.event_id
        WHERE c.manager_token_hash = ?`
     )
     .bind(tokenHash)
     .first<CredEventRow>();
+
+  if (!row) {
+    row = await db
+      .prepare(
+        `SELECT e.id, e.code, e.scene, e.owner_name, e.theme, e.mode, e.start_date, e.timezone, e.deleted_at, c.pin_hash, c.owner_passcode
+         FROM event_recovery_tokens r
+         JOIN events e ON e.id = r.event_id
+         JOIN event_credentials c ON c.event_id = e.id
+         WHERE r.token_hash = ?`
+      )
+      .bind(tokenHash)
+      .first<CredEventRow>();
+  }
+
   return { db, row };
 }
 
@@ -164,6 +185,15 @@ export async function GET(
       .bind(row.code)
       .first<{ id: string }>();
 
+    let ownerPasscode = row.owner_passcode;
+    if (!ownerPasscode) {
+      ownerPasscode = generateFriendlyPasscode();
+      await db
+        .prepare(`UPDATE event_credentials SET owner_passcode = ? WHERE event_id = ?`)
+        .bind(ownerPasscode, row.id)
+        .run();
+    }
+
     return Response.json({
       code: row.code,
       scene: row.scene,
@@ -174,6 +204,7 @@ export async function GET(
       timezone: row.timezone,
       todayInTz,
       hasPin: Boolean(row.pin_hash),
+      ownerPasscode,
       isGolden: Boolean(goldenRow),
       wallUnlocked,
       wallWishes,
@@ -211,9 +242,10 @@ export async function POST(
     }
 
     const body = (await request.json()) as {
-      action?: "open" | "delete_message" | "delete_event";
+      action?: "open" | "delete_message" | "delete_event" | "set_passcode";
       dayNumber?: number;
       messageId?: string;
+      passcode?: string;
     };
 
     if (body.action === "open") {
@@ -257,6 +289,21 @@ export async function POST(
         .bind(body.messageId, row.id)
         .run();
       return Response.json({ ok: true });
+    }
+
+    if (body.action === "set_passcode") {
+      const cleanPass = sanitizePlainText(body.passcode || "", 32).trim();
+      if (cleanPass.length < 4) {
+        return Response.json(
+          { error: "Owner password must be at least 4 characters." },
+          { status: 400 }
+        );
+      }
+      await db
+        .prepare(`UPDATE event_credentials SET owner_passcode = ? WHERE event_id = ?`)
+        .bind(cleanPass, row.id)
+        .run();
+      return Response.json({ ok: true, ownerPasscode: cleanPass });
     }
 
     if (body.action === "delete_event") {

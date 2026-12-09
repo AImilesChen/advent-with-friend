@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar, Check, Copy, ExternalLink, Gift, Plus, Trash2 } from "lucide-react";
+import { Calendar, Check, Copy, ExternalLink, Gift, KeyRound, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface SavedCalendar {
@@ -17,6 +17,10 @@ export default function MyCalendarsPage() {
   const [calendars, setCalendars] = useState<SavedCalendar[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [recoverCode, setRecoverCode] = useState("");
+  const [recoverPasscode, setRecoverPasscode] = useState("");
+  const [recoverLoading, setRecoverLoading] = useState(false);
+  const [recoverError, setRecoverError] = useState<string | null>(null);
   const [codeInput, setCodeInput] = useState("");
 
   useEffect(() => {
@@ -47,6 +51,56 @@ export default function MyCalendarsPage() {
       window.dispatchEvent(new Event("awf-calendars-updated"));
     } catch {
       // Ignore
+    }
+  };
+
+  const handleRecoverOwner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRecoverError(null);
+    if (!recoverCode.trim() || !recoverPasscode.trim()) {
+      setRecoverError("Please enter both your calendar code and owner password.");
+      return;
+    }
+    setRecoverLoading(true);
+    try {
+      const res = await fetch("/api/events/recover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: recoverCode.trim(),
+          passcode: recoverPasscode.trim(),
+        }),
+      });
+      const json = (await res.json()) as {
+        code?: string;
+        ownerName?: string;
+        managePath?: string;
+        sharePath?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.managePath) {
+        setRecoverError(json.error || "Calendar code or owner password did not match.");
+        return;
+      }
+      const saved: SavedCalendar = {
+        ownerName: json.ownerName || "My",
+        code: json.code || recoverCode.trim(),
+        managePath: json.managePath,
+        sharePath: json.sharePath || `/s/${json.code}`,
+      };
+      const next = [saved, ...calendars.filter((c) => c.code !== saved.code)].slice(0, 8);
+      setCalendars(next);
+      try {
+        window.localStorage.setItem("awf_my_calendars_v1", JSON.stringify(next));
+        window.dispatchEvent(new Event("awf-calendars-updated"));
+      } catch {
+        // Ignore
+      }
+      router.push(json.managePath);
+    } catch {
+      setRecoverError("Network error. Please try again.");
+    } finally {
+      setRecoverLoading(false);
     }
   };
 
@@ -170,6 +224,42 @@ export default function MyCalendarsPage() {
             </div>
           </div>
         )}
+
+        {/* Cross-Browser Owner Recovery via Code + Owner Password */}
+        <div className="mt-8 rounded-[22px] border border-[#D8A746]/60 bg-[#FFF9ED] p-6 text-[#263044] shadow-xl">
+          <h3 className="font-display inline-flex items-center gap-2 text-xl font-bold">
+            <KeyRound className="h-5 w-5 text-[#B52D50]" />
+            Open Your Calendar on Another Browser
+          </h3>
+          <p className="mt-1 text-xs text-[#4B5563]">
+            Switched phones or browsers? Enter your 8-character calendar code and owner password to
+            unlock your private gift dashboard right here.
+          </p>
+          <form onSubmit={handleRecoverOwner} className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <input
+              type="text"
+              placeholder="Calendar code (e.g. a8k3m9p2)"
+              value={recoverCode}
+              onChange={(e) => setRecoverCode(e.target.value)}
+              className="min-h-11 rounded-xl border border-[#E5D6BB] bg-white px-3.5 text-sm text-[#263044]"
+            />
+            <input
+              type="text"
+              placeholder="Owner password (e.g. snowy-star-42)"
+              value={recoverPasscode}
+              onChange={(e) => setRecoverPasscode(e.target.value)}
+              className="min-h-11 rounded-xl border border-[#E5D6BB] bg-white px-3.5 text-sm text-[#263044]"
+            />
+            <button type="submit" disabled={recoverLoading} className="btn-primary !min-h-11 !text-sm">
+              {recoverLoading ? "Unlocking..." : "Unlock My Calendar"}
+            </button>
+          </form>
+          {recoverError && (
+            <p role="alert" className="mt-2.5 text-xs font-semibold text-[#B4233C]">
+              {recoverError}
+            </p>
+          )}
+        </div>
 
         {/* Quick Jump by Link or Code */}
         <div className="mt-8 rounded-[20px] border border-[#FFF9ED]/20 bg-[#0F1A38]/65 p-5">

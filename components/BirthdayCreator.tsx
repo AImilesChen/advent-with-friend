@@ -99,7 +99,7 @@ export function BirthdayCreator() {
         <div>
           <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#C9547D] uppercase">
             <Sparkles className="h-3.5 w-3.5" />
-            Birthday Wish Wall &amp; Countdown · 100% Free
+            Birthday Wish Wall &amp; Countdown · Free to Create
           </p>
           <h1 className="font-display m-0 text-[28px] leading-[1.12] font-bold tracking-tight text-[#75435E] sm:text-[38px]">
             Collect Birthday Wishes Friends Actually Keep
@@ -181,7 +181,7 @@ export function BirthdayCreator() {
                 Create a Birthday Surprise
               </h2>
               <p className="mt-1 mb-4 text-xs text-[#4B5563]">
-                Free forever · Friends leave wishes in 30 seconds with no signup.
+                Free to create · Friends leave wishes in 30 seconds with no signup.
               </p>
 
               <input

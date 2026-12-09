@@ -45,10 +45,11 @@ export default function TermsOfServicePage() {
             3. Digital Goods &amp; Stars
           </h2>
           <p>
-            All optional Stars packs and calendar upgrades are strictly{" "}
-            <strong>one-time payments</strong> processed via Stripe with no automatic renewal. Stars
-            have no cash value, cannot be withdrawn, and cannot be transferred between users. Prices
-            may be exclusive of applicable taxes calculated at checkout. See our{" "}
+            All optional 3D digital gift wraps (Snow Globe, Aurora Sleigh, Grand Castle), Golden
+            Calendar upgrades, and Stars packs are strictly <strong>one-time payments</strong>{" "}
+            processed via Stripe with no automatic renewal. Stars (including free welcome or earned
+            Stars) have no cash value, cannot be withdrawn, and cannot be transferred between users.
+            Prices may be exclusive of applicable taxes calculated at checkout. See our{" "}
             <Link href="/refund-policy" className="font-semibold text-[#B52D50] underline">
               Refund Policy
             </Link>{" "}
@@ -72,7 +73,19 @@ export default function TermsOfServicePage() {
 
         <section className="space-y-2 text-[15px] leading-relaxed text-[#4B5563]">
           <h2 className="font-display text-xl font-bold text-[#263044]">
-            5. Disclaimer (&ldquo;AS IS&rdquo;)
+            5. Intellectual Property &amp; Third-Party Assets
+          </h2>
+          <p>
+            Site code, layout, and original AI-assisted 3D gift box illustrations and reveal
+            animations are operated by Advent With Friend for personal, non-commercial gifting on
+            this platform. Holiday note stickers include 3D icons from Microsoft Fluent Emoji, used
+            under the MIT License.
+          </p>
+        </section>
+
+        <section className="space-y-2 text-[15px] leading-relaxed text-[#4B5563]">
+          <h2 className="font-display text-xl font-bold text-[#263044]">
+            6. Disclaimer (&ldquo;AS IS&rdquo;)
           </h2>
           <p>
             Advent With Friend is provided on an &ldquo;AS IS&rdquo; and &ldquo;AS AVAILABLE&rdquo;

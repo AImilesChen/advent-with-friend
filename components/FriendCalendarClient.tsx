@@ -814,8 +814,23 @@ export function FriendCalendarClient({ code }: { code: string }) {
         </button>
 
         <p className="text-center text-[11px] text-[#85818A]">
-          Classic is free · Gold Foil is free with 5 welcome ★ · {data.visitorUsedCount} /{" "}
-          {data.visitorLimit} free doors used
+          {isDirectPayWrap && !canUseStarsForDirect ? (
+            <>
+              One-time Stripe payment · Nothing renews · By paying you agree to our{" "}
+              <Link href="/terms-of-service" className="underline hover:text-[#263044]">
+                Terms
+              </Link>{" "}
+              &amp;{" "}
+              <Link href="/refund-policy" className="underline hover:text-[#263044]">
+                Refund Policy
+              </Link>
+            </>
+          ) : (
+            <>
+              Classic is free · Gold Foil is free with 5 welcome ★ · {data.visitorUsedCount} /{" "}
+              {data.visitorLimit} free doors used
+            </>
+          )}
         </p>
       </form>
     );
@@ -1270,7 +1285,14 @@ export function FriendCalendarClient({ code }: { code: string }) {
                     </button>
                   </div>
                   <p className="mt-2 text-[10px] text-[#7C5B2B]">
-                    One-time Stripe payment · Nothing renews
+                    One-time Stripe payment · Nothing renews ·{" "}
+                    <Link href="/terms-of-service" className="underline hover:text-[#3E2408]">
+                      Terms
+                    </Link>{" "}
+                    &amp;{" "}
+                    <Link href="/refund-policy" className="underline hover:text-[#3E2408]">
+                      Refund Policy
+                    </Link>
                   </p>
                 </div>
               )}

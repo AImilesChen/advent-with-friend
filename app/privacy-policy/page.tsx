@@ -27,8 +27,9 @@ export default function PrivacyPolicyPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>Calendar &amp; Door Data</strong>: Organizer display name, chosen theme,
-              24-door/12-day dates, timezone, random calendar code, and hashed management token /
-              optional PIN hash.
+              24-door/12-day dates, timezone, random calendar code, hashed management &amp;
+              cross-device recovery tokens, and your owner recovery password (which you can customize
+              anytime).
             </li>
             <li>
               <strong>Friend Notes</strong>: Sender display name (or Anonymous), message text (up to
@@ -69,16 +70,16 @@ export default function PrivacyPolicyPage() {
           </h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>Cloudflare</strong> (Workers, D1 database, Turnstile bot protection, Email
-              Routing)
+              <strong>Cloudflare</strong> (Workers hosting, D1 database, Email Routing, and bot
+              protection where enabled)
             </li>
             <li>
-              <strong>Stripe</strong> (hosted payment processing for optional one-time Stars and
-              upgrades)
+              <strong>Stripe</strong> (hosted payment processing for optional one-time 3D gift
+              wraps, Stars packs, and Golden Calendar upgrades)
             </li>
             <li>
               <strong>Google Analytics 4 &amp; Microsoft Clarity</strong> (optional analytics, loaded
-              only after your cookie consent)
+              only when enabled and after your explicit cookie consent)
             </li>
           </ul>
         </section>

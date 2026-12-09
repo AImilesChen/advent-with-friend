@@ -136,7 +136,7 @@ export const MAX_MESSAGE_LENGTH = 200;
 export const HOMEPAGE_FAQS = [
   {
     q: "Is Advent With Friend really free to create and share?",
-    a: "Yes, creating a 24-door or 12-day calendar, sharing your link, and opening daily notes are 100% free. Friends can fill up to 3 doors per calendar at no cost with free themes and stickers. You only pay if you choose optional Stars, special wraps, or a Golden Calendar upgrade.",
+    a: "Yes, creating a 24-door or 12-day calendar, sharing your link, and opening daily notes are free with no signup. Friends can fill up to 3 doors per calendar at no cost with free themes and stickers. You only pay if you choose optional 3D gift wraps, Stars, or a Golden Calendar upgrade.",
   },
   {
     q: "Do my friends need to sign up or download an app?",

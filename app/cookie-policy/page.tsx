@@ -23,9 +23,10 @@ export default function CookiePolicyPage() {
             1. Strictly Necessary Storage
           </h2>
           <p>
-            We use essential browser storage and Cloudflare security cookies so you can keep your
-            draft notes, delete your own messages without creating an account, remember your cookie
-            choice, and protect forms against bots. These are required for core functionality.
+            We use essential browser storage (<code>localStorage</code>) and security cookies so you
+            can access your saved <strong>My Calendars</strong> list, keep draft notes from being
+            lost, delete your own messages without creating an account, remember your cookie choice,
+            and protect forms against abuse. These are required for core functionality.
           </p>
         </section>
 

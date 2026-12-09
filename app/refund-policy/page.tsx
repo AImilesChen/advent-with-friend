@@ -20,8 +20,9 @@ export default function RefundPolicyPage() {
 
         <section className="space-y-2 text-[15px] leading-relaxed text-[#4B5563]">
           <p>
-            All optional purchases on Advent With Friend (Stars packs, Premium Themes, virtual gift
-            wraps, and Golden Calendar upgrades) are one-time digital payments processed via Stripe
+            All optional purchases on Advent With Friend — including one-time 3D digital gift wraps
+            (Snow Globe $4.99, Aurora Sleigh $9.99, Grand Castle $19.99), Golden Calendar
+            upgrades ($7.99), and Stars packs — are one-time digital payments processed via Stripe
             with no recurring subscription. Nothing in this policy limits your mandatory statutory
             consumer rights under local law (including EU/UK consumer protection laws).
           </p>
@@ -47,15 +48,17 @@ export default function RefundPolicyPage() {
 
         <section className="space-y-2 text-[15px] leading-relaxed text-[#4B5563]">
           <h2 className="font-display text-xl font-bold text-[#263044]">
-            2. Themes, Wraps &amp; Golden Calendar
+            2. 3D Gift Wraps, Reveal Shows &amp; Golden Calendar
           </h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>Unapplied / Unsent within 14 days</strong>: Eligible for a full refund.
             </li>
             <li>
-              <strong>Already applied or sent</strong>: Generally non-refundable once delivered and
-              consumed, except where statutory rights apply.
+              <strong>Already sealed, applied, or delivered</strong>: Because digital gift wraps,
+              3D reveal shows, and Golden Calendar upgrades are delivered immediately once applied
+              to a calendar, they are generally non-refundable after delivery, except where
+              mandatory statutory consumer rights apply.
             </li>
             <li>
               <strong>Duplicate charges or non-delivery</strong>: Always eligible for immediate

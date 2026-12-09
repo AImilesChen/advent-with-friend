@@ -945,7 +945,14 @@ export function ManageCalendarClient({ token }: { token: string }) {
                     </button>
                   </div>
                   <p className="mt-2 text-[10px] text-[#7C5B2B]">
-                    One-time Stripe payment · Nothing renews
+                    One-time Stripe payment · Nothing renews ·{" "}
+                    <Link href="/terms-of-service" className="underline hover:text-[#3E2408]">
+                      Terms
+                    </Link>{" "}
+                    &amp;{" "}
+                    <Link href="/refund-policy" className="underline hover:text-[#3E2408]">
+                      Refund Policy
+                    </Link>
                   </p>
                 </div>
               )}

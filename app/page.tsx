@@ -236,14 +236,14 @@ export default function HomePage() {
             Start Free. Add Extra Magic Only When You Want It.
           </h2>
           <p className="mt-2 max-w-2xl text-base text-[#FFF9ED]/80">
-            Core calendars are free forever. Optional Stars and calendar upgrades are strictly
-            one-time Stripe payments—never a subscription.
+            Core calendars are free to create with no signup. Optional 3D gift shows, Stars, and
+            calendar upgrades are strictly one-time Stripe payments—never a subscription.
           </p>
 
           <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col rounded-[20px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36]">
               <span className="w-fit rounded-full bg-[#E8F4ED] px-2.5 py-0.5 text-[11px] font-bold text-[#237A57]">
-                Free Forever
+                Free to Start
               </span>
               <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">Free Core</h3>
               <div className="font-display mt-1 text-3xl font-bold text-[#263044]">$0</div>
@@ -366,7 +366,7 @@ export default function HomePage() {
               Create My Free Calendar
             </Link>
             <span className="text-xs text-[#4B5563]">
-              No account needed · Share in one click · Free forever
+              No account needed · Share in one click · Free to create
             </span>
           </div>
         </div>

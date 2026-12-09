@@ -8,7 +8,7 @@ import { FREE_THEMES, PREMIUM_THEMES, STICKERS, WRAPS } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Pricing — Free Core, Gift Wraps & One-Time Stars",
   description:
-    "Create and share Advent With Friends calendars 100% free. Preview Gold Foil, Frosted, and Northern Lights wraps, Golden Calendar ($7.99), and one-time Stars packs.",
+    "Create and share Advent With Friends calendars free with no signup. Preview Gold Foil, Snow Globe ($4.99), Aurora Sleigh ($9.99), Grand Castle ($19.99), and Golden Calendar ($7.99).",
   alternates: { canonical: "/pricing" },
 };
 
@@ -25,11 +25,12 @@ export default function PricingPage() {
             Transparent Pricing · Zero Subscriptions
           </p>
           <h1 className="font-display mt-2 text-3xl font-bold sm:text-4xl">
-            Free Forever to Create. One-Time Extras Only.
+            Free to Create. One-Time Extras Only.
           </h1>
           <p className="mt-2.5 max-w-2xl text-base text-[#FFF9ED]/85">
-            Every calendar, Birthday Wish Wall, and daily reveal is 100% free. Optional gift wraps
-            and Golden Calendar upgrades are bought right inside your calendar—never a subscription.
+            Core calendars, Birthday Wish Walls, and daily reveals are free to create with no
+            signup. Optional 3D gift wraps and Golden Calendar upgrades are bought right inside your
+            calendar—never a subscription.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/#create-form" className="btn-primary no-underline">
@@ -53,7 +54,7 @@ export default function PricingPage() {
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              "Create unlimited 24-door & 12-day Christmas calendars",
+              "Create 24-door & 12-day Christmas calendars free",
               "Birthday Wish Wall, Birthday Countdown & 2D Candle Cake",
               "Zero signup or app download for you or your friends",
               "Up to 3 free doors per friend with Classic festive wrap",

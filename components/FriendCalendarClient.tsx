@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Gift, Lock, Mail, Sparkles, Star, Trash2 } from "lucide-react";
+import { Check, Eye, Gift, Lock, Mail, Sparkles, Star, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { GiftBoxVisual } from "@/components/GiftBoxVisual";
+import { GiftRevealModal } from "@/components/GiftRevealModal";
 import { StarsTopUpModal } from "@/components/StarsTopUpModal";
 import { trackEvent } from "@/lib/analytics";
 import { ALL_THEMES, MAX_MESSAGE_LENGTH, QUICK_NOTE_PROMPTS, STICKERS, WRAPS } from "@/lib/constants";
@@ -86,6 +87,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
   const [claimingWelcome, setClaimingWelcome] = useState(false);
   const [payingWrap, setPayingWrap] = useState(false);
   const [justSealedDay, setJustSealedDay] = useState<{ dayNumber: number; wrap: string; sticker: string } | null>(null);
+  const [previewRevealOpen, setPreviewRevealOpen] = useState(false);
   const [topUpOpen, setTopUpOpen] = useState(false);
 
   const loadCalendar = useCallback(
@@ -623,14 +625,39 @@ export function FriendCalendarClient({ code }: { code: string }) {
             })}
           </div>
 
-          {isDirectPayWrap && chosenWrap && (
-            <p className="mt-2 rounded-xl border border-[#E5D6BB] bg-white/90 px-3 py-2 text-[11px] leading-relaxed text-[#4B5563]">
-              ✨ <strong>{chosenWrap.label}</strong> glows on {data.ownerName}&apos;s calendar and
-              opens with a festive reveal show.{" "}
-              <strong className="text-[#263044]">One-time payment for this one note.</strong>{" "}
-              Nothing renews.
-            </p>
-          )}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5D6BB] bg-white/90 px-3 py-2 text-[11px] leading-relaxed text-[#4B5563]">
+            <span className="flex-1">
+              {selectedWrap === "grand_sparkle" ? (
+                <>
+                  ✨ <strong>Grand Rose</strong> opens with a <strong>fireworks &amp; rose petals show</strong>, festive fanfare &amp; downloadable PNG keepsake. <strong>One-time payment.</strong>
+                </>
+              ) : selectedWrap === "northern_lights" ? (
+                <>
+                  ✨ <strong>Aurora</strong> opens with an <strong>animated Northern Lights sky</strong>, chime &amp; downloadable PNG keepsake. <strong>One-time payment.</strong>
+                </>
+              ) : selectedWrap === "frosted" ? (
+                <>
+                  ✨ <strong>Frosted</strong> opens with <strong>falling crystal snowflakes</strong>, winter bell chime &amp; downloadable PNG keepsake. <strong>One-time payment.</strong>
+                </>
+              ) : selectedWrap === "gold_foil" ? (
+                <>
+                  ✨ <strong>Gold Foil</strong> opens with <strong>24K gold confetti</strong>, music-box chime &amp; keepsake card — <strong>free with 5 welcome ★</strong>.
+                </>
+              ) : (
+                <>
+                  ✨ <strong>Classic</strong> opens as a warm handwritten holiday letter with your 3D sticker — <strong>always free</strong>.
+                </>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPreviewRevealOpen(true)}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#B52D50]/35 bg-[#FFF2F5] px-2.5 py-1 text-[11px] font-bold text-[#B52D50] transition hover:bg-[#FCE2E8]"
+            >
+              <Eye className="h-3 w-3" />
+              Preview Reveal
+            </button>
+          </div>
 
           {needsGoldStars && (
             <p className="mt-2 rounded-xl bg-[#FFF3D9] px-3 py-2 text-xs text-[#8A520E]">
@@ -1120,6 +1147,41 @@ export function FriendCalendarClient({ code }: { code: string }) {
           </div>
         )}
       </div>
+
+      <GiftRevealModal
+        open={previewRevealOpen}
+        onClose={() => setPreviewRevealOpen(false)}
+        dayNumber={selectedDoor?.dayNumber || 1}
+        unlockDate={selectedDoor?.unlockDate || data.startDate}
+        ownerName={data.ownerName}
+        senderDisplayName={isAnonymous ? "Anonymous" : senderName.trim() || "Alex"}
+        body={body}
+        stickerId={sticker}
+        wrapType={selectedWrap}
+        isPreview
+        onUpgradeFromPreview={
+          selectedWrap === "frosted"
+            ? () => handleDirectWrapCheckout("wrap_frosted")
+            : selectedWrap === "northern_lights"
+            ? () => handleDirectWrapCheckout("wrap_aurora")
+            : selectedWrap === "grand_sparkle"
+            ? () => handleDirectWrapCheckout("wrap_grand_sparkle")
+            : selectedWrap === "gold_foil" && canClaimWelcome
+            ? () => handleClaimWelcome()
+            : undefined
+        }
+        upgradeCtaLabel={
+          selectedWrap === "frosted"
+            ? "Use Frosted · $4.99"
+            : selectedWrap === "northern_lights"
+            ? "Use Aurora · $9.99"
+            : selectedWrap === "grand_sparkle"
+            ? "Use Grand Rose · $19.99"
+            : selectedWrap === "gold_foil" && canClaimWelcome
+            ? "Claim 5 Free ★ to Unlock"
+            : undefined
+        }
+      />
 
       <StarsTopUpModal
         open={topUpOpen}

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarPlus, Check, Copy, Gift, Lock, MailOpen, Share2, Sparkles, Trash2, X } from "lucide-react";
+import { CalendarPlus, Check, Copy, Lock, MailOpen, Share2, Sparkles, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { BirthdayCake2D } from "@/components/BirthdayCake2D";
 import { GiftBoxVisual } from "@/components/GiftBoxVisual";
+import { GiftRevealModal } from "@/components/GiftRevealModal";
 import { trackEvent } from "@/lib/analytics";
-import { ALL_THEMES, STICKERS, WRAPS } from "@/lib/constants";
+import { ALL_THEMES, STICKERS } from "@/lib/constants";
 import { CABINET_THEMES, getDoorGiftImage } from "@/lib/theme-visuals";
 
 interface ManagedDoor {
@@ -82,7 +83,6 @@ export function ManageCalendarClient({ token }: { token: string }) {
   const [error, setError] = useState<string | null>(null);
 
   const [selectedDoor, setSelectedDoor] = useState<ManagedDoor | null>(null);
-  const [unwrapping, setUnwrapping] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -207,16 +207,6 @@ export function ManageCalendarClient({ token }: { token: string }) {
     }
 
     setSelectedDoor(door);
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!door.opened && !reduced) {
-      setUnwrapping(true);
-      setTimeout(() => setUnwrapping(false), 900);
-    } else {
-      setUnwrapping(false);
-    }
 
     if (!door.opened) {
       try {
@@ -390,9 +380,6 @@ export function ManageCalendarClient({ token }: { token: string }) {
       ? `Leave a secret birthday wish for ${data.ownerName}: ${shareUrl}`
       : `Fill a secret door in ${data.ownerName}'s Christmas Advent Calendar: ${shareUrl}`
   )}`;
-
-  const stickerObj =
-    STICKERS.find((s) => s.id === selectedDoor?.sticker) || STICKERS[0];
 
   return (
     <div
@@ -769,110 +756,23 @@ export function ManageCalendarClient({ token }: { token: string }) {
         )}
       </div>
 
-      {/* Envelope Unwrap & Letter Reveal Modal */}
+      {/* 5-Tier Luxury Unwrap Show & Keepsake Card Reveal Modal */}
       {selectedDoor && selectedDoor.message && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C1223]/75 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Day ${selectedDoor.dayNumber} letter`}
-        >
-          <div className="w-full max-w-[520px] rounded-[22px] border-2 border-[#D8A746] bg-[#FFF9ED] p-6 text-[#443B36] shadow-2xl">
-            {unwrapping ? (
-              <div className="py-10 text-center">
-                <Gift className="mx-auto h-12 w-12 animate-bounce text-[#B52D50]" />
-                <p className="font-display mt-3 text-xl font-bold text-[#263044]">
-                  Unwrapping Day {selectedDoor.dayNumber}...
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setUnwrapping(false)}
-                  className="mt-4 text-xs font-semibold text-[#B52D50] underline"
-                >
-                  Skip Animation
-                </button>
-              </div>
-            ) : (
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <img src={stickerObj.src} alt={stickerObj.label} width={44} height={44} />
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-bold tracking-wide text-[#B52D50] uppercase">
-                          Day {selectedDoor.dayNumber} · {selectedDoor.unlockDate}
-                        </p>
-                        {lastStarsEarned > 0 && (
-                          <span className="rounded-full bg-[#EAF1FA] px-2 py-0.5 text-[11px] font-bold text-[#315D91]">
-                            +{lastStarsEarned} ★ earned
-                          </span>
-                        )}
-                      </div>
-                      <h2 className="font-display text-2xl font-bold text-[#263044]">
-                        From {selectedDoor.senderDisplayName}
-                      </h2>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Close letter"
-                    onClick={() => setSelectedDoor(null)}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5D6BB] bg-white text-[#263044]"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-
-                <div
-                  className={`mt-5 rounded-2xl border-2 p-5 ${
-                    selectedDoor.wrapType === "gold_foil"
-                      ? "border-[#D8A746] bg-gradient-to-b from-[#FFFDF4] to-[#FFF4D6]"
-                      : selectedDoor.wrapType === "frosted"
-                      ? "border-[#84AFD4] bg-gradient-to-b from-[#F7FBFF] to-[#EAF3FC]"
-                      : selectedDoor.wrapType === "northern_lights"
-                      ? "border-[#9664A1] bg-gradient-to-b from-[#F9F5FC] to-[#EDF5F4]"
-                      : "border-[#E5D6BB] bg-white"
-                  }`}
-                >
-                  {selectedDoor.wrapType && selectedDoor.wrapType !== "classic" && (
-                    <p className="mb-2 text-xs font-bold tracking-wide text-[#A96B16] uppercase">
-                      ✨ Wrapped in{" "}
-                      {WRAPS.find((w) => w.id === selectedDoor.wrapType)?.label || selectedDoor.wrapType}
-                    </p>
-                  )}
-                  <p className="font-hand whitespace-pre-wrap text-2xl leading-relaxed text-[#263044]">
-                    {selectedDoor.message.body}
-                  </p>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-                  {selectedDoor.message.replyEventCode && !selectedDoor.message.isAnonymous ? (
-                    <Link
-                      href={`/s/${selectedDoor.message.replyEventCode}`}
-                      className="btn-primary !min-h-11 !px-5 !text-sm no-underline"
-                    >
-                      Reply to {selectedDoor.senderDisplayName}
-                    </Link>
-                  ) : (
-                    <span className="text-xs text-[#85818A]">
-                      {selectedDoor.message.isAnonymous
-                        ? "Sent anonymously — direct reply disabled."
-                        : "Save this moment or share your calendar."}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteMessage(selectedDoor.message!.id)}
-                    className="btn-danger !min-h-10 !px-4 !text-xs"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete Note
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <GiftRevealModal
+          open
+          onClose={() => setSelectedDoor(null)}
+          dayNumber={selectedDoor.dayNumber}
+          unlockDate={selectedDoor.unlockDate}
+          ownerName={data.ownerName}
+          senderDisplayName={selectedDoor.senderDisplayName || "A Friend"}
+          body={selectedDoor.message.body}
+          stickerId={selectedDoor.sticker || "heart"}
+          wrapType={data.isGolden && (!selectedDoor.wrapType || selectedDoor.wrapType === "classic") ? "gold_foil" : selectedDoor.wrapType || "classic"}
+          isAnonymous={selectedDoor.message.isAnonymous}
+          replyEventCode={selectedDoor.message.replyEventCode}
+          lastStarsEarned={lastStarsEarned}
+          onDelete={() => handleDeleteMessage(selectedDoor.message!.id)}
+        />
       )}
     </div>
   );

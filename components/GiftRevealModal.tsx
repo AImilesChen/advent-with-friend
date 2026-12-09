@@ -54,6 +54,19 @@ function getGiftImgForTier(tier: TierKey): string {
   }
 }
 
+function getVideoSrcForTier(tier: TierKey): string | null {
+  switch (tier) {
+    case "frosted":
+      return "/assets/gifts/videos/frosted.mp4";
+    case "northern_lights":
+      return "/assets/gifts/videos/aurora.mp4";
+    case "grand_sparkle":
+      return "/assets/gifts/videos/grand-castle.mp4";
+    default:
+      return null;
+  }
+}
+
 function playRevealChime(tier: TierKey) {
   if (typeof window === "undefined") return;
   try {
@@ -244,11 +257,13 @@ export function GiftRevealModal({
 }: GiftRevealProps) {
   const tier = normalizeTier(wrapType);
   const design = TIER_DESIGNS[tier];
-  const [phase, setPhase] = useState<"stage" | "revealed">("stage");
+  const videoSrc = getVideoSrcForTier(tier);
+  const [phase, setPhase] = useState<"stage" | "cinema" | "revealed">("stage");
   const [muted, setMuted] = useState(false);
   const [burstSeed, setBurstSeed] = useState(0);
   const [savingPng, setSavingPng] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const stickerObj = STICKERS.find((s) => s.id === stickerId) || STICKERS[0];
   const wrapObj = WRAPS.find((w) => w.id === tier) || WRAPS[0];
@@ -268,6 +283,16 @@ export function GiftRevealModal({
   }, [open, tier, dayNumber]);
 
   const triggerUnwrap = () => {
+    setBurstSeed((s) => s + 1);
+    if (videoSrc) {
+      setPhase("cinema");
+      return;
+    }
+    setPhase("revealed");
+    if (!muted) playRevealChime(tier);
+  };
+
+  const finishCinemaToLetter = () => {
     setPhase("revealed");
     setBurstSeed((s) => s + 1);
     if (!muted) playRevealChime(tier);
@@ -800,7 +825,58 @@ export function GiftRevealModal({
         aria-hidden="true"
       />
 
-      {phase === "stage" ? (
+      {phase === "cinema" && videoSrc ? (
+        /* ACT 2: Douyin-Style Full-Screen 3D Transparent Video Gift Theater */
+        <div className="relative z-10 flex h-full w-full flex-col items-center justify-between py-6">
+          {/* Douyin-style Floating Luxury Sender Banner */}
+          <div className="douyin-gift-banner gift-sheen relative z-20 mx-4 flex items-center gap-3 overflow-hidden rounded-full border-2 border-[#F3CF72] bg-gradient-to-r from-[#3B0C23]/95 via-[#6E1A3E]/95 to-[#3B0C23]/95 px-5 py-2.5 text-[#FFF9ED] shadow-[0_0_40px_rgba(243,207,114,0.65)]">
+            <img src={giftImg} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+            <div className="text-left">
+              <p className="text-[10px] font-extrabold tracking-widest text-[#F3CF72] uppercase">
+                ✦ {design.editionBadge} ✦
+              </p>
+              <p className="font-display text-sm font-bold sm:text-base">
+                {senderDisplayName || "A Friend"} sent{" "}
+                <span className="text-[#FFE48F]">{wrapObj.label}</span> to {ownerName}
+              </p>
+            </div>
+          </div>
+
+          {/* Full-screen 3D CGI Video composited with screen blend (pitch black -> transparent!) */}
+          <div className="relative flex flex-1 w-full items-center justify-center overflow-hidden">
+            <video
+              ref={videoRef}
+              src={videoSrc}
+              autoPlay
+              playsInline
+              muted={muted}
+              onEnded={finishCinemaToLetter}
+              onError={finishCinemaToLetter}
+              style={{ mixBlendMode: "screen" }}
+              className="max-h-[72vh] w-full max-w-[960px] object-contain"
+            />
+          </div>
+
+          {/* Controls */}
+          <div className="relative z-20 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMuted((m) => !m)}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-4 text-xs font-bold text-white backdrop-blur-sm hover:bg-black/65"
+            >
+              {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              {muted ? "Unmute" : "Sound On"}
+            </button>
+            <button
+              type="button"
+              onClick={finishCinemaToLetter}
+              className="btn-primary !min-h-10 !px-5 !text-xs"
+            >
+              Open Letter →
+            </button>
+          </div>
+        </div>
+      ) : phase === "stage" ? (
         /* ACT 1: Interactive Theatrical Gift Stage (Snow Globe / Aurora Theater / Grand Fireworks Stage) */
         <div
           className={`relative z-10 w-full max-w-[460px] overflow-hidden rounded-[30px] p-7 text-center ${design.cardFrameStyle}`}

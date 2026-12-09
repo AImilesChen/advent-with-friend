@@ -254,6 +254,45 @@ body {
     radial-gradient(2px 2px at 22% 76%, rgba(255, 249, 237, 0.25) 50%, transparent 100%);
 }
 
+@keyframes gift-sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.gift-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  animation: gift-sheen-sweep 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes douyin-banner-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.douyin-gift-banner {
+  animation: douyin-banner-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

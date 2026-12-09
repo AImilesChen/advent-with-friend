@@ -557,6 +557,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
                   badgeTone: "text-[#237A57]",
                   cardBg: "linear-gradient(180deg, #FFFDF9 0%, #F5ECE0 100%)",
                   accentBorder: "#B52D50",
+                  sheen: false,
                 },
                 {
                   id: "gold_foil",
@@ -565,30 +566,34 @@ export function FriendCalendarClient({ code }: { code: string }) {
                   badgeTone: "text-[#9A5B13]",
                   cardBg: "linear-gradient(180deg, #FFFBEF 0%, #FCE8A6 100%)",
                   accentBorder: "#C58C24",
+                  sheen: true,
                 },
                 {
                   id: "frosted",
-                  label: "Frosted",
+                  label: "Snow Globe",
                   badge: "$4.99",
                   badgeTone: "text-[#B52D50]",
                   cardBg: "linear-gradient(180deg, #F3FAFF 0%, #CDE5F8 100%)",
                   accentBorder: "#3A74A8",
+                  sheen: true,
                 },
                 {
                   id: "northern_lights",
-                  label: "Aurora",
+                  label: "Aurora Sleigh",
                   badge: "$9.99",
                   badgeTone: "text-[#B52D50]",
                   cardBg: "linear-gradient(180deg, #F6F1FF 0%, #E2F4F0 55%, #E4D7FA 100%)",
                   accentBorder: "#7B4DA8",
+                  sheen: true,
                 },
                 {
                   id: "grand_sparkle",
-                  label: "Grand Rose",
+                  label: "Grand Castle",
                   badge: "$19.99",
                   badgeTone: "text-[#B52D50]",
                   cardBg: "linear-gradient(180deg, #FFF8E6 0%, #FBD9B8 55%, #F7C8D4 100%)",
                   accentBorder: "#C58C24",
+                  sheen: true,
                 },
               ] as const
             ).map((w) => {
@@ -602,7 +607,9 @@ export function FriendCalendarClient({ code }: { code: string }) {
                     background: w.cardBg,
                     borderColor: active ? w.accentBorder : "#E5D6BB",
                   }}
-                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border-2 px-1 pt-2.5 pb-2 text-center transition-all duration-150 ${
+                  className={`relative flex cursor-pointer flex-col items-center overflow-hidden rounded-2xl border-2 px-1 pt-2.5 pb-2 text-center transition-all duration-150 ${
+                    w.sheen ? "gift-sheen" : ""
+                  } ${
                     active
                       ? "-translate-y-0.5 scale-[1.03] shadow-md ring-2 ring-[#B52D50]/20"
                       : "hover:-translate-y-0.5 hover:shadow-sm"
@@ -1008,10 +1015,22 @@ export function FriendCalendarClient({ code }: { code: string }) {
                               alt={`Day ${door.dayNumber} filled gift`}
                               width={130}
                               height={130}
-                              className="h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] transition-transform duration-150 group-hover:scale-105"
+                              style={
+                                door.wrapType === "grand_sparkle"
+                                  ? { filter: "drop-shadow(0 0 14px rgba(243,207,114,0.88))" }
+                                  : door.wrapType === "northern_lights"
+                                  ? { filter: "drop-shadow(0 0 12px rgba(140,232,208,0.8))" }
+                                  : door.wrapType === "frosted"
+                                  ? { filter: "drop-shadow(0 0 10px rgba(148,201,238,0.8))" }
+                                  : undefined
+                              }
+                              className="h-[82%] w-[82%] -mt-2 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] transition-transform duration-150 group-hover:scale-105"
                             />
-                            <span className="font-display pointer-events-none absolute bottom-1 left-1/2 z-10 -translate-x-1/2 rounded-md border border-black/15 bg-[#FFF9ED] px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#263044] shadow">
+                            <span className="font-display pointer-events-none absolute top-1 left-1 z-10 rounded bg-black/55 px-1.5 py-0.5 text-[10px] leading-none font-bold text-[#FFF9ED]">
                               {door.dayNumber}
+                            </span>
+                            <span className="pointer-events-none absolute right-1 bottom-1 left-1 z-10 truncate rounded-md border border-black/15 bg-[#FFF9ED]/95 px-1.5 py-0.5 text-center text-[10px] leading-tight font-bold text-[#263044] shadow">
+                              {door.ownMessage ? "You ★" : door.senderDisplayName || "Friend"}
                             </span>
                             {door.ownMessage && (
                               <span className="pointer-events-none absolute top-1 right-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-[#237A57] text-white shadow">

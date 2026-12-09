@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FourStepsPhoneShowcase } from "@/components/FourStepsPhoneShowcase";
 import { HeroCreator } from "@/components/HeroCreator";
 import { HOMEPAGE_FAQS } from "@/lib/constants";
 
@@ -33,7 +34,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Band 3: 01 / Use Cases (Warm Paper) */}
+      {/* Band 3: Visual 4-Step Phone Walkthrough (Warm Parchment) */}
+      <FourStepsPhoneShowcase />
+
+      {/* Band 4: 01 / Use Cases (Warm Paper) */}
       <section className="border-t border-[#E5D6BB] bg-[#FFF9ED] py-14 sm:py-16">
         <div className="site-container">
           <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">01 / Use Cases</p>
@@ -104,58 +108,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Band 4: 02 / How It Works (Paper Deep) */}
-      <section id="how-it-works" className="border-t border-[#E5D6BB] bg-[#F4EBDD] py-14 sm:py-16">
+      {/* Band 5: 02 / Features (Paper Deep) */}
+      <section className="border-t border-[#E5D6BB] bg-[#F4EBDD] py-14 sm:py-16">
         <div className="site-container">
-          <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">
-            02 / How It Works
-          </p>
-          <h2 className="font-display mt-2 text-2xl font-bold text-[#263044] sm:text-[32px]">
-            How Your Calendar Works in 3 Steps
-          </h2>
-          <p className="mt-2 max-w-2xl text-base text-[#4B5563]">
-            From creating your page to unwrapping your first secret note—no passwords required.
-          </p>
-
-          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-[20px] border border-[#E5D6BB] bg-white p-6">
-              <div className="font-display text-3xl font-bold text-[#B52D50]">01</div>
-              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">
-                Create Your Calendar Free
-              </h3>
-              <p className="mt-1.5 text-[15px] text-[#4B5563]">
-                Enter your name, pick a festive theme, and set an optional PIN—your calendar goes
-                live in 30 seconds.
-              </p>
-            </div>
-            <div className="rounded-[20px] border border-[#E5D6BB] bg-white p-6">
-              <div className="font-display text-3xl font-bold text-[#B52D50]">02</div>
-              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">
-                Share One Private Link
-              </h3>
-              <p className="mt-1.5 text-[15px] text-[#4B5563]">
-                Send your link via WhatsApp, Instagram, or text so friends pick empty doors and tuck
-                in notes up to 200 characters.
-              </p>
-            </div>
-            <div className="rounded-[20px] border border-[#E5D6BB] bg-white p-6">
-              <div className="font-display text-3xl font-bold text-[#B52D50]">03</div>
-              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">
-                Open One Door Each Morning
-              </h3>
-              <p className="mt-1.5 text-[15px] text-[#4B5563]">
-                Starting December 1 in your timezone, unwrap one sealed letter a day and send a
-                reply back to your friend.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Band 5: 03 / Features (Warm Paper) */}
-      <section className="border-t border-[#E5D6BB] bg-[#FFF9ED] py-14 sm:py-16">
-        <div className="site-container">
-          <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">03 / Features</p>
+          <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">02 / Features</p>
           <h2 className="font-display mt-2 text-2xl font-bold text-[#263044] sm:text-[32px]">
             Built So Friends Actually Finish Filling Your Doors
           </h2>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Download, RotateCcw, Sparkles, Trash2, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { AlphaVideoStage } from "@/components/AlphaVideoStage";
 import { STICKERS, WRAPS } from "@/lib/constants";
 import { GIFT_IMG } from "@/lib/theme-visuals";
 
@@ -334,7 +335,6 @@ export function GiftRevealModal({
   const [burstSeed, setBurstSeed] = useState(0);
   const [savingPng, setSavingPng] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const stopAudioRef = useRef<(() => void) | null>(null);
 
   const stopAudio = () => {
@@ -914,26 +914,13 @@ export function GiftRevealModal({
       />
 
       {phase === "cinema" && videoSrc ? (
-        /* ACT 2: Douyin-Style Full-Screen 3D Transparent Video Gift Theater
-           IMPORTANT: Video is placed directly as a child of the modal backdrop (NO z-index wrapper!)
-           so mix-blend-mode: screen blends directly against the starry aurora/snow/fireworks stage! */
+        /* ACT 2: Douyin-Style Full-Screen WebGL Alpha-Keyed 3D Video Gift Theater */
         <>
-          <video
-            ref={videoRef}
+          <AlphaVideoStage
             src={videoSrc}
-            autoPlay
-            playsInline
             muted={muted}
             onEnded={finishCinemaToLetter}
             onError={finishCinemaToLetter}
-            style={{
-              mixBlendMode: "screen",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 72% 72% at 50% 50%, black 58%, transparent 98%)",
-              maskImage:
-                "radial-gradient(ellipse 72% 72% at 50% 50%, black 58%, transparent 98%)",
-            }}
-            className="pointer-events-none fixed inset-0 m-auto max-h-[82vh] w-[94vw] max-w-[1040px] object-contain"
           />
 
           {/* Douyin-style Floating Luxury Sender Banner */}

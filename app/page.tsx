@@ -140,29 +140,30 @@ export default function HomePage() {
             </div>
             <div className="rounded-[20px] border border-[#E5D6BB] bg-white p-6">
               <h3 className="font-display text-lg font-bold text-[#263044]">
-                Original Festive Wraps &amp; Stickers
+                6 Festive Themes &amp; 3D Gift Shows
               </h3>
               <p className="mt-2 text-[15px] text-[#4B5563]">
-                Start with 3 free themes and 3 original stickers, or dress up special notes with Gold
-                Foil, Frosted, or Northern Lights wraps.
+                All 6 storybook backdrops and 8 3D stickers are included free, plus 5 free welcome
+                Stars for Gold Foil—or upgrade any door with a 3D Snow Globe, Aurora Sleigh, or
+                Grand Castle show.
               </p>
             </div>
             <div className="rounded-[20px] border border-[#E5D6BB] bg-white p-6">
               <h3 className="font-display text-lg font-bold text-[#263044]">
-                Envelope Reveal &amp; Direct Replies
+                Cinema Reveal &amp; Keepsake PNG
               </h3>
               <p className="mt-2 text-[15px] text-[#4B5563]">
-                Each unlocked door plays a smooth envelope opening (with a skip option) and lets you
-                reply directly to a friend&apos;s calendar.
+                Each unlocked door plays a smooth gift-unwrapping show with festive audio, displays
+                the handwritten note, and lets you save a keepsake PNG or reply back.
               </p>
             </div>
             <div className="rounded-[20px] border border-[#E5D6BB] bg-white p-6">
               <h3 className="font-display text-lg font-bold text-[#263044]">
-                Private Cross-Device Recovery
+                Cross-Browser Owner Password
               </h3>
               <p className="mt-2 text-[15px] text-[#4B5563]">
-                Save your organizer link and PIN to manage anywhere. Paid Stars and upgrades restore
-                anytime via a one-time email link.
+                Every calendar gets a private 8-character code and customizable password so you can
+                open My Calendars on any phone or browser—no account required.
               </p>
             </div>
             <div className="flex flex-col justify-center rounded-[20px] border border-[#E5D6BB] bg-white p-6">
@@ -184,93 +185,155 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Band 6: 04 / Pricing (Midnight Navy Focus Band) */}
+      {/* Band 6: 03 / Pricing (Midnight Navy Focus Band) */}
       <section id="pricing" className="border-t border-[#D8A746]/35 bg-[#17264D] py-14 text-[#FFF9ED] sm:py-16">
         <div className="site-container">
-          <p className="text-xs font-bold tracking-wider text-[#F2D58B] uppercase">04 / Pricing</p>
+          <p className="text-xs font-bold tracking-wider text-[#F2D58B] uppercase">03 / Pricing</p>
           <h2 className="font-display mt-2 text-2xl font-bold text-[#FFF9ED] sm:text-[32px]">
-            Start Free. Add Extra Magic Only When You Want It.
+            Start Free. Upgrade Any Door or Whole Calendar Anytime.
           </h2>
           <p className="mt-2 max-w-2xl text-base text-[#FFF9ED]/80">
-            Core calendars are free to create with no signup. Optional 3D gift shows, Stars, and
-            calendar upgrades are strictly one-time Stripe payments—never a subscription.
+            Creating a calendar and filling doors is free with no signup. Optional 3D gift reveal
+            shows and the 24K Golden Calendar skin are one-time Stripe payments—never a subscription.
           </p>
 
           <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col rounded-[20px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36]">
-              <span className="w-fit rounded-full bg-[#E8F4ED] px-2.5 py-0.5 text-[11px] font-bold text-[#237A57]">
-                Free to Start
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="w-fit rounded-full bg-[#E8F4ED] px-2.5 py-0.5 text-[11px] font-bold text-[#237A57]">
+                  Free to Start
+                </span>
+                <img
+                  src="/assets/gifts/gift-crimson.webp"
+                  alt="Classic Gift Box"
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  className="h-9 w-9 object-contain"
+                />
+              </div>
               <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">Free Core</h3>
               <div className="font-display mt-1 text-3xl font-bold text-[#263044]">$0</div>
-              <p className="text-xs text-[#4B5563]">No card required</p>
+              <p className="text-xs text-[#4B5563]">No card or account required</p>
               <ul className="mt-4 mb-5 flex-1 space-y-2 text-sm text-[#4B5563]">
                 <li>• 24-door &amp; 12-day calendars</li>
-                <li>• Up to 3 free doors per friend</li>
-                <li>• 3 free themes &amp; 3 stickers</li>
+                <li>• All 6 festive themes &amp; 8 3D stickers</li>
+                <li>• Classic wrap + 5 free Welcome ★</li>
                 <li>• Daily timezone-locked reveals</li>
               </ul>
-              <Link href="#create-form" className="btn-secondary w-full text-center no-underline">
-                Create My Free Calendar
+              <Link
+                href="#create-form"
+                className="btn-secondary w-full text-center text-sm whitespace-nowrap no-underline"
+              >
+                Create Free Calendar
               </Link>
             </div>
 
             <div className="flex flex-col rounded-[20px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36]">
-              <span className="w-fit rounded-full bg-[#EAF1FA] px-2.5 py-0.5 text-[11px] font-bold text-[#315D91]">
-                One-Time
-              </span>
-              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">Starter Stars</h3>
+              <div className="flex items-center justify-between gap-2">
+                <span className="w-fit rounded-full bg-[#EAF1FA] px-2.5 py-0.5 text-[11px] font-bold text-[#315D91]">
+                  Single-Door 3D
+                </span>
+                <img
+                  src="/assets/gifts/gift-snowglobe.webp"
+                  alt="Snow Globe 3D Gift"
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  className="h-9 w-9 object-contain"
+                />
+              </div>
+              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">Snow Globe</h3>
               <div className="font-display mt-1 text-3xl font-bold text-[#263044]">$4.99</div>
-              <p className="text-xs text-[#4B5563]">20 Stars · $0.25 / Star</p>
+              <p className="text-xs text-[#4B5563]">One-time · per door upgrade</p>
               <ul className="mt-4 mb-5 flex-1 space-y-2 text-sm text-[#4B5563]">
-                <li>• Up to 4 Gold Foil wraps (5 Stars)</li>
-                <li>• Or Frosted (8) &amp; Aurora (12)</li>
-                <li>• Stars never expire</li>
+                <li>• 3D crystal snow globe reveal show</li>
+                <li>• Falling snow &amp; winter chime audio</li>
+                <li>• Downloadable PNG keepsake card</li>
+                <li>• Preview the animation before paying</li>
               </ul>
-              <Link href="/#create-form" className="btn-secondary w-full text-center no-underline">
-                Start Free · Top Up Inside
+              <Link
+                href="/pricing"
+                className="btn-secondary w-full text-center text-sm whitespace-nowrap no-underline"
+              >
+                See All Gift Tiers
               </Link>
             </div>
 
             <div className="flex flex-col rounded-[20px] border-2 border-[#D8A746] bg-[#FFF9ED] p-5 text-[#443B36] shadow-2xl">
-              <span className="w-fit rounded-full bg-[#FFF3D9] px-2.5 py-0.5 text-[11px] font-bold text-[#A96B16]">
-                Most Popular
-              </span>
-              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">Festive Stars</h3>
-              <div className="font-display mt-1 text-3xl font-bold text-[#263044]">$9.99</div>
-              <p className="text-xs text-[#4B5563]">45 Stars (+5 bonus) · $0.22 / Star</p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="w-fit rounded-full bg-[#FFF3D9] px-2.5 py-0.5 text-[11px] font-bold text-[#A96B16]">
+                  Most Popular
+                </span>
+                <img
+                  src="/assets/gifts/gift-gold.webp"
+                  alt="Golden Calendar 24K Foil"
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  className="h-9 w-9 object-contain"
+                />
+              </div>
+              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">Golden Calendar</h3>
+              <div className="font-display mt-1 text-3xl font-bold text-[#263044]">$7.99</div>
+              <p className="text-xs text-[#4B5563]">One-time · whole-calendar skin</p>
               <ul className="mt-4 mb-5 flex-1 space-y-2 text-sm text-[#4B5563]">
-                <li>• Dress up a whole friend group</li>
-                <li>• 1 Premium Theme (20) + wraps</li>
-                <li>• Email recovery across devices</li>
+                <li>• Turns all 24 doors into 24K Gold Foil</li>
+                <li>• Golden confetti reveal every morning</li>
+                <li>• Owner or any friend can gift it</li>
+                <li>• Live Preview Gold toggle inside</li>
               </ul>
-              <Link href="/#create-form" className="btn-primary w-full text-center text-sm no-underline">
-                Start Free · Top Up Inside
+              <Link
+                href="#create-form"
+                className="btn-primary w-full text-center text-sm whitespace-nowrap no-underline"
+              >
+                Create &amp; Preview Gold
               </Link>
             </div>
 
             <div className="flex flex-col rounded-[20px] border border-[#E5D6BB] bg-[#FFF9ED] p-5 text-[#443B36]">
-              <span className="w-fit rounded-full bg-[#E8F4ED] px-2.5 py-0.5 text-[11px] font-bold text-[#237A57]">
-                Best Value
-              </span>
-              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">Celebration Stars</h3>
-              <div className="font-display mt-1 text-3xl font-bold text-[#263044]">$19.99</div>
-              <p className="text-xs text-[#4B5563]">100 Stars (+20 bonus) · $0.20 / Star</p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="w-fit rounded-full bg-[#FCEBED] px-2.5 py-0.5 text-[11px] font-bold text-[#B52D50]">
+                  Flagship 3D
+                </span>
+                <img
+                  src="/assets/gifts/gift-castle.webp"
+                  alt="Grand Castle 3D Gift"
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  className="h-9 w-9 object-contain"
+                />
+              </div>
+              <h3 className="font-display mt-2 text-lg font-bold text-[#263044]">
+                Aurora &amp; Castle
+              </h3>
+              <div className="font-display mt-1 text-3xl font-bold text-[#263044]">
+                $9.99<span className="text-base font-semibold text-[#85818A]"> / $19.99</span>
+              </div>
+              <p className="text-xs text-[#4B5563]">One-time · luxury cinema shows</p>
               <ul className="mt-4 mb-5 flex-1 space-y-2 text-sm text-[#4B5563]">
-                <li>• Covers Golden Calendar (32 Stars)</li>
-                <li>• Plus deluxe gifts &amp; extra wraps</li>
-                <li>• Or direct Golden Calendar ($7.99)</li>
+                <li>• Aurora Sleigh ($9.99): reindeer &amp; lights</li>
+                <li>• Grand Castle ($19.99): fireworks &amp; petals</li>
+                <li>• Full-screen 3D show + festive fanfare</li>
+                <li>• Downloadable PNG keepsake card</li>
               </ul>
-              <Link href="/#create-form" className="btn-secondary w-full text-center no-underline">
-                Start Free · Top Up Inside
+              <Link
+                href="/pricing"
+                className="btn-secondary w-full text-center text-sm whitespace-nowrap no-underline"
+              >
+                View Full Pricing
               </Link>
             </div>
           </div>
 
           <p className="mt-5 text-xs text-[#FFF9ED]/75">
             One-time payments processed securely by Stripe. No auto-renewal or hidden subscriptions.
-            Applicable taxes calculated at checkout. Unused Stars and unapplied upgrades qualify for
-            a refund within 14 days under our{" "}
+            Applicable taxes calculated at checkout. See our{" "}
+            <Link href="/terms-of-service" className="text-[#F2D58B] underline">
+              Terms
+            </Link>{" "}
+            and{" "}
             <Link href="/refund-policy" className="text-[#F2D58B] underline">
               Refund Policy
             </Link>
@@ -279,10 +342,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Band 7: 05 / FAQ (Warm Paper) */}
+      {/* Band 7: 04 / FAQ (Warm Paper) */}
       <section id="faq" className="border-t border-[#E5D6BB] bg-[#FFF9ED] py-14 sm:py-16">
         <div className="site-container">
-          <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">05 / FAQ</p>
+          <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">04 / FAQ</p>
           <h2 className="font-display mt-2 text-2xl font-bold text-[#263044] sm:text-[32px]">
             Questions Before You Create Your Calendar
           </h2>
@@ -308,7 +371,7 @@ export default function HomePage() {
       <section className="border-t border-[#E5D6BB] bg-[#F4EBDD] py-14 sm:py-16">
         <div className="site-container">
           <p className="text-xs font-bold tracking-wider text-[#B52D50] uppercase">
-            06 / Get Started
+            05 / Get Started
           </p>
           <h2 className="font-display mt-2 text-2xl font-bold text-[#263044] sm:text-[32px]">
             Start a Holiday Tradition Your Friends Will Actually Open

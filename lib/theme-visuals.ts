@@ -71,6 +71,7 @@ export function getDoorGiftImage(
   if (isGolden || wrapType === "gold_foil") return GIFT_IMG.gold;
   if (wrapType === "frosted") return GIFT_IMG.frost;
   if (wrapType === "northern_lights") return GIFT_IMG.amethyst;
+  if (wrapType === "grand_sparkle") return GIFT_IMG.rose;
   const cabinet = CABINET_THEMES[themeId] || CABINET_THEMES.snowy;
   const idx = Math.max(0, dayNumber - 1);
   const colorIdx =

@@ -97,16 +97,16 @@ export default function PricingPage() {
             top up in one click without leaving your draft.
           </p>
 
-          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {WRAPS.map((w, idx) => (
               <div
                 key={w.id}
-                className="flex flex-col items-center rounded-[20px] border border-[#E5D6BB] bg-white p-6 text-center"
+                className="flex flex-col items-center rounded-[20px] border border-[#E5D6BB] bg-white p-5 text-center"
               >
                 <GiftBoxVisual wrap={w.id} dayLabel={idx + 1} size="lg" />
                 <h3 className="font-display mt-4 text-lg font-bold text-[#263044]">{w.label}</h3>
                 <span className="mt-1 rounded-full bg-[#FFF3D9] px-3 py-0.5 text-xs font-bold text-[#A96B16]">
-                  {w.stars === 0 ? "Free" : `★ ${w.stars} Stars`}
+                  {w.price}
                 </span>
                 <p className="mt-2.5 text-xs leading-relaxed text-[#4B5563]">{w.desc}</p>
               </div>

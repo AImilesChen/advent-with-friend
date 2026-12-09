@@ -1,6 +1,6 @@
 "use client";
 
-export type WrapStyleId = "classic" | "gold_foil" | "frosted" | "northern_lights";
+export type WrapStyleId = "classic" | "gold_foil" | "frosted" | "northern_lights" | "grand_sparkle";
 
 const WRAP_ASSETS: Record<WrapStyleId, { img: string; glow: string }> = {
   classic: {
@@ -18,6 +18,10 @@ const WRAP_ASSETS: Record<WrapStyleId, { img: string; glow: string }> = {
   northern_lights: {
     img: "/assets/gifts/gift-amethyst.webp",
     glow: "drop-shadow(0 6px 14px rgba(140,232,208,0.45))",
+  },
+  grand_sparkle: {
+    img: "/assets/gifts/gift-rose.webp",
+    glow: "drop-shadow(0 6px 16px rgba(232,167,70,0.65))",
   },
 };
 

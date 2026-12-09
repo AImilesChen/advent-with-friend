@@ -123,10 +123,11 @@ export const QUICK_NOTE_PROMPTS = [
 ] as const;
 
 export const WRAPS = [
-  { id: "classic", label: "Classic", stars: 0, badge: "Free", desc: "Festive red & gold paper wrap" },
-  { id: "gold_foil", label: "Gold Foil", stars: 5, badge: "5 Stars", desc: "Shimmering metallic gold foil & velvet bow" },
-  { id: "frosted", label: "Frosted", stars: 8, badge: "8 Stars", desc: "Icy winter frost & silver shimmer" },
-  { id: "northern_lights", label: "Northern Lights", stars: 12, badge: "12 Stars", desc: "Midnight aurora glow & starry seal" },
+  { id: "classic", label: "Classic", stars: 0, price: "Free", badge: "Free", desc: "Festive velvet crimson & gold ribbon wrap" },
+  { id: "gold_foil", label: "Gold Foil", stars: 5, price: "★ 5", badge: "5 Stars", desc: "Shimmering 24K gold foil — free with your 5 welcome Stars" },
+  { id: "frosted", label: "Frosted", stars: 8, price: "$4.99", badge: "$4.99", desc: "Icy winter frost & silver shimmer — one-time payment" },
+  { id: "northern_lights", label: "Aurora", stars: 12, price: "$9.99", badge: "$9.99", desc: "Midnight aurora glow & starry seal — one-time payment" },
+  { id: "grand_sparkle", label: "Grand Sparkle", stars: 20, price: "$19.99", badge: "$19.99", desc: "Velvet rose & 24K gold deluxe gift that opens with a grand show" },
 ] as const;
 
 export const FREE_DOORS_PER_VISITOR = 3;

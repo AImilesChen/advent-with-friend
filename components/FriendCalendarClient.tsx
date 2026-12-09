@@ -275,7 +275,9 @@ export function FriendCalendarClient({ code }: { code: string }) {
     }
   };
 
-  const handleDirectWrapCheckout = async (productId: "wrap_frosted" | "wrap_aurora" | "upgrade_golden_calendar") => {
+  const handleDirectWrapCheckout = async (
+    productId: "wrap_frosted" | "wrap_aurora" | "wrap_grand_sparkle" | "upgrade_golden_calendar"
+  ) => {
     if (!data || payingWrap) return;
     setFormError(null);
     if (productId !== "upgrade_golden_calendar") {
@@ -462,12 +464,24 @@ export function FriendCalendarClient({ code }: { code: string }) {
     }
 
     const chosenWrap = WRAPS.find((w) => w.id === selectedWrap);
-    const isDirectPayWrap = selectedWrap === "frosted" || selectedWrap === "northern_lights";
+    const isDirectPayWrap =
+      selectedWrap === "frosted" ||
+      selectedWrap === "northern_lights" ||
+      selectedWrap === "grand_sparkle";
     const canUseStarsForDirect =
       isDirectPayWrap && chosenWrap ? starsBalance >= chosenWrap.stars : false;
-    const directPriceLabel = selectedWrap === "frosted" ? "$1.99" : "$2.99";
-    const directProductId: "wrap_frosted" | "wrap_aurora" =
-      selectedWrap === "frosted" ? "wrap_frosted" : "wrap_aurora";
+    const directPriceLabel =
+      selectedWrap === "frosted"
+        ? "$4.99"
+        : selectedWrap === "northern_lights"
+        ? "$9.99"
+        : "$19.99";
+    const directProductId: "wrap_frosted" | "wrap_aurora" | "wrap_grand_sparkle" =
+      selectedWrap === "frosted"
+        ? "wrap_frosted"
+        : selectedWrap === "northern_lights"
+        ? "wrap_aurora"
+        : "wrap_grand_sparkle";
     const needsGoldStars = selectedWrap === "gold_foil" && starsBalance < 5;
 
     return (
@@ -506,11 +520,11 @@ export function FriendCalendarClient({ code }: { code: string }) {
           </div>
         </div>
 
-        {/* Gift Wrapping: 1 Free + 1 Free w/ 5★ Gift + 2 Direct-Pay Luxury Wraps */}
+        {/* Choose a Door Style: 1 Free + 1 Free w/ 5★ Gift + 3 Direct-Pay Tiers ($4.99 / $9.99 / $19.99) */}
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold tracking-wide text-[#4B5563] uppercase">
-              Gift Wrap
+              Choose a Gift Style
             </span>
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {canClaimWelcome && (
@@ -531,14 +545,13 @@ export function FriendCalendarClient({ code }: { code: string }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {(
               [
                 {
                   id: "classic",
                   label: "Classic",
                   badge: "Free",
-                  sub: "Included",
                   badgeTone: "text-[#237A57]",
                   cardBg: "linear-gradient(180deg, #FFFDF9 0%, #F5ECE0 100%)",
                   accentBorder: "#B52D50",
@@ -547,7 +560,6 @@ export function FriendCalendarClient({ code }: { code: string }) {
                   id: "gold_foil",
                   label: "Gold Foil",
                   badge: "★ 5",
-                  sub: "Free w/ 5★",
                   badgeTone: "text-[#9A5B13]",
                   cardBg: "linear-gradient(180deg, #FFFBEF 0%, #FCE8A6 100%)",
                   accentBorder: "#C58C24",
@@ -555,20 +567,26 @@ export function FriendCalendarClient({ code }: { code: string }) {
                 {
                   id: "frosted",
                   label: "Frosted",
-                  badge: "$1.99",
-                  sub: "One-time",
-                  badgeTone: "text-[#1E568A]",
+                  badge: "$4.99",
+                  badgeTone: "text-[#B52D50]",
                   cardBg: "linear-gradient(180deg, #F3FAFF 0%, #CDE5F8 100%)",
                   accentBorder: "#3A74A8",
                 },
                 {
                   id: "northern_lights",
                   label: "Aurora",
-                  badge: "$2.99",
-                  sub: "One-time",
-                  badgeTone: "text-[#633294]",
+                  badge: "$9.99",
+                  badgeTone: "text-[#B52D50]",
                   cardBg: "linear-gradient(180deg, #F6F1FF 0%, #E2F4F0 55%, #E4D7FA 100%)",
                   accentBorder: "#7B4DA8",
+                },
+                {
+                  id: "grand_sparkle",
+                  label: "Grand Rose",
+                  badge: "$19.99",
+                  badgeTone: "text-[#B52D50]",
+                  cardBg: "linear-gradient(180deg, #FFF8E6 0%, #FBD9B8 55%, #F7C8D4 100%)",
+                  accentBorder: "#C58C24",
                 },
               ] as const
             ).map((w) => {
@@ -582,7 +600,7 @@ export function FriendCalendarClient({ code }: { code: string }) {
                     background: w.cardBg,
                     borderColor: active ? w.accentBorder : "#E5D6BB",
                   }}
-                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border-2 px-1.5 pt-2.5 pb-2 text-center transition-all duration-150 ${
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border-2 px-1 pt-2.5 pb-2 text-center transition-all duration-150 ${
                     active
                       ? "-translate-y-0.5 scale-[1.03] shadow-md ring-2 ring-[#B52D50]/20"
                       : "hover:-translate-y-0.5 hover:shadow-sm"
@@ -594,17 +612,25 @@ export function FriendCalendarClient({ code }: { code: string }) {
                     </span>
                   )}
                   <GiftBoxVisual wrap={w.id} dayLabel={door.dayNumber} size="sm" />
-                  <div className="mt-1.5 text-[11px] leading-tight font-extrabold text-[#263044]">
+                  <div className="mt-1.5 text-[10px] leading-tight font-extrabold text-[#263044]">
                     {w.label}
                   </div>
                   <div className={`mt-0.5 text-[11px] font-extrabold ${w.badgeTone}`}>
                     {w.badge}
                   </div>
-                  <div className="text-[9px] font-medium text-[#6B7280]">{w.sub}</div>
                 </button>
               );
             })}
           </div>
+
+          {isDirectPayWrap && chosenWrap && (
+            <p className="mt-2 rounded-xl border border-[#E5D6BB] bg-white/90 px-3 py-2 text-[11px] leading-relaxed text-[#4B5563]">
+              ✨ <strong>{chosenWrap.label}</strong> glows on {data.ownerName}&apos;s calendar and
+              opens with a festive reveal show.{" "}
+              <strong className="text-[#263044]">One-time payment for this one note.</strong>{" "}
+              Nothing renews.
+            </p>
+          )}
 
           {needsGoldStars && (
             <p className="mt-2 rounded-xl bg-[#FFF3D9] px-3 py-2 text-xs text-[#8A520E]">
